@@ -2,7 +2,7 @@
 
 **Shibasuke** is Tsuin's open-source Cognitive AI Twin: a personal AGI that thinks and acts like you, running entirely on your own machine.
 
-It runs on any 3B or 7B model you host yourself, on macOS or Linux.
+It runs on any 3B or 7B model(currently we support SmolLM3 3B, Mistral 7B support coming soon!) you host yourself, on macOS or Linux.
 
 ---
 
