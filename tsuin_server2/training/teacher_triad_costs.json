@@ -1,0 +1,62 @@
+{
+  "schema": "teacher_triad_costs/1",
+  "legs": {
+    "behavior": {
+      "gpu_h_per_unit": 0.156681,
+      "unit": "run",
+      "provenance": "MEASURED",
+      "source": "07-08 hardware measurement on tsuin-ada (NVIDIA L4, 2026-09-28): rlvr_toolcall_baseline.run, 124 generations/model (natural 24, explicit 16, no_tool_needed 24, impossible_none 30, impossible_irrelevant 30 -- the corpus grew since 07-01's original '80' figure was written; 248 generations for the base+candidate pair), 2 timings: base 611.367s/0.169824 GPU-h, candidate (S2's merged-v6) 516.735s/0.143538 GPU-h. Raw timings: .planning/phases/07-continual-learning-triad-promotion-gate-and-n-following-trai/07-08-cost-timings-raw.json",
+      "note": "MEASURED by plan 07-08 (previously: 'no committed cost record ... was found'). gpu_h_per_unit is the MEAN of the two timings (one model run each); see measured_on.range for the observed min/max and legs.behavior.anomalies for two things that do not average away: the corpus-scale correction (80 -> 124) and the damaged candidate running FASTER per generation than the healthy base.",
+      "measured_on": {
+        "box": "tsuin-ada",
+        "gpu": "NVIDIA L4 23034 MiB",
+        "date": "2026-09-28",
+        "n_timings": 2,
+        "range": {
+          "min": 0.143538,
+          "max": 0.169824
+        }
+      },
+      "anomalies": [
+        "PRIOR (carried forward, not this run's own): 260920-twn-SUMMARY.md lines 619/655 recorded an 8-step DPO smoke control at ~0.153 GPU-h against a cost table that had assumed ~0.02 -- the reason this plan's 1.0 GPU-h cap was not set to a tight estimate.",
+        "THIS RUN: the prereg originally stated '80 generations per model / 160 for the pair' (impossible arms assumed at 8 each). The LIVE cell1-base.json measured the corpus at 124 generations/model (impossible_none and impossible_irrelevant are 30 each, not 8) -- the corpus grew since 07-01 wrote that figure. 07-08-PREREG.json was corrected and re-pinned mid-run (see 07-08-APPROVAL.json's corrections[0]); this cost entry cites the measured 124, not the prereg's original 80.",
+        "THIS RUN: the candidate (S2's merged-v6, the damaged subject) ran FASTER per generation than the healthy base -- 3.8476 s/gen vs 4.8282 s/gen (candidate is 20% faster), despite twn's own comparable being 3.43 s/completion (both runs are slower than twn's bridge-draw task shape, but the DIRECTION of the base/candidate gap is the notable part). The damaged candidate frequently emits 'nothing' or a short refusal (see cell1-behavior-cost-raw.json's summary blocks) and so terminates generation earlier -- a collapsed model can be CHEAPER to evaluate per generation, not more expensive. A future cost estimate must not assume a damaged/degenerate candidate costs the same as a healthy one."
+      ]
+    },
+    "voice": {
+      "gpu_h_per_unit": 0.004693333333333333,
+      "unit": "run",
+      "provenance": "MEASURED",
+      "source": "07-08 hardware measurement on tsuin-ada (NVIDIA L4, 2026-09-28): teacher_voice_nll.voice_nll over a 16-row held-out slice (synthetic stand-in corpus, see 07-08-SUMMARY.md's Honest Limits -- no real style_rows.jsonl exists on any box per 07-04), 3 timings: candidate (merged-v6) 10.679s/0.002966 GPU-h, incumbent-standin (base+adapter-r4/envelope) 36.118s/0.010033 GPU-h, stock (base) 3.893s/0.001081 GPU-h. COST ONLY -- the D-05 three-way voice verdict is UNFORMED (adapter-r4/envelope is at the wrong depth, layers [20,21], to stand in for a voice incumbent; see 07-08-PREREG.json's voice_incumbent.LIMITATION_THAT_MUST_BE_CARRIED). Raw timings: .planning/phases/07-continual-learning-triad-promotion-gate-and-n-following-trai/07-08-cost-timings-raw.json",
+      "note": "MEASURED by plan 07-08 (previously: 'the voice and thinking legs ... are not measured apart'). gpu_h_per_unit is the MEAN of three timings (one model run each, one forward pass per row, no generation); see measured_on.range and legs.voice.anomalies. This entry is COST ONLY -- it carries no D-05 voice-incumbent verdict.",
+      "measured_on": {
+        "box": "tsuin-ada",
+        "gpu": "NVIDIA L4 23034 MiB",
+        "date": "2026-09-28",
+        "n_timings": 3,
+        "range": {
+          "min": 0.001081,
+          "max": 0.010033
+        }
+      },
+      "anomalies": [
+        "PRIOR (carried forward, not this run's own): the same 260920-twn smoke-control anomaly cited under legs.behavior.anomalies -- the general reason this plan avoided a tight cap.",
+        "THIS RUN: model-LOAD time dominates the voice leg's cost, exactly as RESEARCH.md's own docstring predicted ('~100x cheaper per row than a generation'). The incumbent-standin's load (34.881s, attaching the adapter-r4 PEFT LoRA via PeftModel.from_pretrained) is ~3.4x the candidate's plain from_pretrained load (9.085s) and ~12.5x stock's warm-cache load (2.789s); the scoring loop itself is 1.1-1.6s in all three cases. A future voice-leg cost estimate should budget for the adapter-attach step, not just the forward pass.",
+        "THIS RUN: stock and incumbent-standin scored nearly IDENTICAL mean_nll (5.046814 vs 5.046879) over the same 16 rows. Expected, not a bug: adapter-r4/envelope sits at layers [20,21] and itself measured strict=0 in the prior recorded eval (it did not repair the envelope) -- a LoRA that changes nothing measurable on this unrelated text is consistent with it being the wrong adapter for a voice comparison, not evidence about voice retention itself."
+      ]
+    },
+    "thinking": {
+      "gpu_h_per_unit": 0.0305,
+      "unit": "draw",
+      "provenance": "MEASURED",
+      "source": "260920-twn-SUMMARY.md:388-389 -- 120-completion bridge draw 411.68 s = 0.114 GPU-h, scaled linearly to the production 32-completion draw",
+      "note": "The linear-scaling step from the 120-completion bridge draw to the 32-completion production draw is RESEARCH.md assumption A1. Plan 07-08 re-measures it."
+    }
+  },
+  "budget_rule": "cap_gpu_h is a required --cap-gpu-h CLI argument, never derived from this file. This file is provenance (what each leg is believed to cost, and how confidently), not authority (what the run is allowed to spend).",
+  "measured_on": {
+    "box": "tsuin-ada",
+    "gpu": "NVIDIA L4 23034 MiB",
+    "date": "2026-09-28"
+  }
+}

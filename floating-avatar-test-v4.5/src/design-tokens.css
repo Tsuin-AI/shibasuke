@@ -1,0 +1,1649 @@
+/* src/design-tokens.css
+ * Phase 1 UI-SPEC token baseline — spacing/typography/color custom
+ * properties for the AI Twin hypothesize-then-ask loop (CAP-03/04/07).
+ * Deliberately NOT a Tailwind/shadcn migration (see 01-UI-SPEC.md "Design
+ * System" — shadcn gate outcome: N). Extends, does not replace, the
+ * existing .floating-shell/.avatar-card/.chat-bar values in index.css.
+ */
+
+:root {
+  /* --- Spacing scale (multiples of 4) ------------------------------ */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+
+  /* Icon-only interactive controls: 32px minimum hit target. */
+  --hit-target-min: 32px;
+
+  /* --- Typography (2 weights only: 400 regular, 600 semibold) ------ */
+  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --font-label-size: 12px;
+  --font-label-weight: 400;
+  --font-label-line-height: 1.4;
+
+  --font-body-size: 14px;
+  --font-body-weight: 400;
+  --font-body-line-height: 1.5;
+
+  --font-heading-size: 16px;
+  --font-heading-weight: 600;
+  --font-heading-line-height: 1.2;
+
+  --font-display-size: 20px;
+  --font-display-weight: 600;
+  --font-display-line-height: 1.2;
+
+  /* --- Color roles --------------------------------------------------
+   * Dominant/Secondary/Accent/Destructive are fixed hex values; only the
+   * dominant surface's OPACITY varies per surface density (see below).
+   */
+  --color-dominant: #0f172a;
+  --color-dominant-resting: rgba(15, 23, 42, 0.45);   /* resting floating shell (unchanged) */
+  --color-dominant-popup: rgba(15, 23, 42, 0.55);     /* response popup / batched queue */
+  --color-dominant-standalone: rgba(15, 23, 42, 0.85); /* onboarding/settings/skill-review */
+
+  --color-secondary: #ffffff;
+  --color-secondary-card: rgba(255, 255, 255, 0.97);
+
+  --color-accent: #4f46e5; /* primary CTAs, notification badge dot, selected radio, active chip */
+  --color-destructive: #dc2626; /* Revoke & Delete / Discard Draft ONLY */
+
+  /* --- Motion (Surfaces & Window/Motion Contract) ------------------- */
+  --resize-duration: 180ms;
+  --resize-easing: ease-out;
+  --content-fade-duration: 120ms;
+
+  /* --- Glass surface system -----------------------------------------
+   * Added for the frameless/transparent shell. The dominant-* opacity
+   * values above stay for reference, but painted surfaces now use these:
+   * a gradient FILL rather than a flat wash, because a transparent
+   * Electron window has nothing behind it for backdrop-filter to blur
+   * (Chromium samples the backdrop from the page's own compositing tree).
+   * backdrop-filter is therefore reserved for INNER elements, which do
+   * sit over painted content.
+   */
+  /* Zero on purpose. A transparent gutter would let the CSS drop shadow breathe,
+   * but it also pushes the WINDOW edge away from the visible shell edge — and
+   * the window edge is where macOS puts the resize hotspot. You'd be grabbing
+   * empty space several pixels outside the panel you can see.
+   *
+   * So the shell fills the window exactly: visible edge == window edge == resize
+   * edge. Depth comes from the border + inner highlight instead of an outer
+   * shadow (which would only be clipped flat at the window bounds anyway). */
+  --shell-gutter: 0px;
+
+  --radius-shell: 20px;
+  --radius-card: 14px;
+  --radius-pill: 999px;
+
+  --glass-fill: linear-gradient(160deg, rgba(30, 41, 59, 0.72) 0%, rgba(15, 23, 42, 0.86) 100%);
+  --glass-fill-inner: rgba(255, 255, 255, 0.07);
+  /* Carries the shell's edge definition now that there's no outer drop shadow. */
+  --glass-border: rgba(255, 255, 255, 0.2);
+  --glass-highlight: rgba(255, 255, 255, 0.26);
+  --glass-blur: 18px;
+  --glass-blur-inner: 10px;
+
+  /* INSET only. With a zero gutter any outward shadow is clipped square by the
+   * window bounds — which is exactly the rectangular "layer behind the shell"
+   * artefact. An inset rim reads as depth and cannot clip. */
+  --shadow-shell: inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 -18px 40px rgba(0, 0, 0, 0.28);
+  --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.28);
+
+  /* Status colors. Offline is AMBER, deliberately not --color-destructive:
+   * offline is recoverable, destructive red is reserved for Revoke &
+   * Delete / Discard Draft only (D-03). */
+  --color-status-online: #22c55e;
+  --color-status-degraded: #f59e0b;
+  --color-status-idle: rgba(255, 255, 255, 0.35);
+
+  --avatar-glow-listening: rgba(79, 70, 229, 0.55);
+  --avatar-glow-speaking: rgba(34, 197, 94, 0.45);
+
+  --state-transition: 220ms ease-out;
+}
+
+/* ==================================================================
+ * Hypothesis Response Surface (CAP-03/04, D-02 anti-anchoring)
+ * ================================================================== */
+
+.hypothesis-surface {
+  width: 100%;
+  max-width: 340px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  position: relative;
+  color: var(--color-secondary);
+  font-family: var(--font-family);
+  animation: twin-content-fade var(--content-fade-duration) ease-out;
+}
+
+.hypothesis-surface__close {
+  position: absolute;
+  top: var(--space-xs);
+  right: var(--space-xs);
+  width: var(--hit-target-min);
+  height: var(--hit-target-min);
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--color-secondary);
+  cursor: pointer;
+  font-size: var(--font-label-size);
+}
+
+/* Secondary/subordinate — the twin's guess, read-only, reduced opacity,
+ * no accent color (Visual Hierarchy contract). */
+.hypothesis-context {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: var(--space-sm) var(--space-md);
+  opacity: 0.8;
+}
+
+.hypothesis-context__label {
+  font-size: var(--font-label-size);
+  font-weight: var(--font-label-weight);
+  line-height: var(--font-label-line-height);
+  color: rgba(255, 255, 255, 0.65);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 var(--space-xs) 0;
+}
+
+.hypothesis-context__text {
+  font-size: var(--font-body-size);
+  font-weight: var(--font-body-weight);
+  line-height: var(--font-body-line-height);
+  color: rgba(255, 255, 255, 0.85);
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+/* Primary focal point — the developer's own words. */
+.free-text-input {
+  width: 100%;
+  min-height: 96px;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 12px;
+  padding: var(--space-md);
+  background: var(--color-secondary-card);
+  color: #111827;
+  font-family: var(--font-family);
+  font-size: var(--font-body-size);
+  font-weight: var(--font-body-weight);
+  line-height: var(--font-body-line-height);
+  resize: vertical;
+  outline: none;
+}
+
+/* Single-line <input>/<select> controls reuse the free-text styling but must
+   not inherit the textarea min-height / resize affordance — otherwise they
+   render as a tall box (e.g. the name/twin-name onboarding fields and the
+   Settings voice/language dropdowns). Textareas keep 96px. */
+input.free-text-input,
+select.free-text-input {
+  min-height: 0;
+  resize: none;
+}
+
+.free-text-input:focus-visible {
+  box-shadow: 0 0 0 3px var(--color-accent);
+}
+
+.free-text-input::placeholder {
+  color: #9ca3af;
+}
+
+/* Tertiary — collapsed by default, label-sized, visually recessive. */
+.collapsible-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.collapsible-details__trigger {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: var(--font-label-size);
+  font-weight: var(--font-label-weight);
+  line-height: var(--font-label-line-height);
+  cursor: pointer;
+  padding: var(--space-xs) 0;
+  min-height: var(--hit-target-min);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.collapsible-details__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.collapsible-details__fields input {
+  width: 100%;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 8px;
+  padding: var(--space-sm);
+  background: var(--color-secondary-card);
+  color: #111827;
+  font-family: var(--font-family);
+  font-size: var(--font-label-size);
+  outline: none;
+}
+
+.collapsible-details__fields input:focus-visible {
+  box-shadow: 0 0 0 3px var(--color-accent);
+}
+
+.hypothesis-surface__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+.hypothesis-surface__error,
+.consent-modal__error {
+  color: #fecaca;
+  background: rgba(220, 38, 38, 0.15);
+  border: 1px solid var(--color-destructive);
+  border-radius: 8px;
+  padding: var(--space-sm);
+  font-size: var(--font-label-size);
+  font-family: var(--font-family);
+}
+
+.btn-skip,
+.btn-secondary {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  padding: var(--space-sm) var(--space-md);
+  min-height: var(--hit-target-min);
+  font-family: var(--font-family);
+  font-size: var(--font-body-size);
+  font-weight: var(--font-body-weight);
+  cursor: pointer;
+}
+
+.btn-submit {
+  background: var(--color-accent);
+  border: none;
+  color: var(--color-secondary);
+  border-radius: 999px;
+  padding: var(--space-sm) var(--space-lg);
+  min-height: var(--hit-target-min);
+  font-family: var(--font-family);
+  font-size: var(--font-body-size);
+  font-weight: var(--font-heading-weight);
+  cursor: pointer;
+}
+
+.btn-submit:focus-visible,
+.btn-skip:focus-visible,
+.btn-secondary:focus-visible,
+.collapsible-details__trigger:focus-visible,
+.hypothesis-surface__close:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.btn-submit:disabled,
+.btn-skip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ==================================================================
+ * FloatingShell extensions (badge overlay slot + response-surface density)
+ * Extends, does not replace, .floating-shell in index.css (Component
+ * Inventory: "Add badge overlay slot").
+ * ================================================================== */
+
+.floating-shell {
+  position: relative;
+}
+
+/* This rule out-specifies index.css's .floating-shell (two classes, and this
+ * file is imported second), so it MUST inherit the glass fill explicitly —
+ * otherwise the response surface is the one screen that stays a flat wash
+ * while every other surface is glass. */
+.floating-shell.hypothesis-shell {
+  background: var(--glass-fill);
+  align-items: stretch;
+}
+
+/* ==================================================================
+ * Notification Badge (D-01(b))
+ * ================================================================== */
+
+.notification-badge {
+  position: absolute;
+  top: var(--space-sm);
+  right: var(--space-sm);
+  min-width: var(--hit-target-min);
+  height: var(--hit-target-min);
+  padding: 0 var(--space-sm);
+  border-radius: 999px;
+  border: none;
+  background: var(--color-accent);
+  color: var(--color-secondary);
+  font-family: var(--font-family);
+  font-size: var(--font-label-size);
+  font-weight: var(--font-heading-weight);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  z-index: 5;
+}
+
+.notification-badge:focus-visible {
+  outline: 3px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+
+/* ==================================================================
+ * Consent Modal (CAP-07, D-13) — 320x260 centered overlay, dim scrim
+ * ================================================================== */
+
+.consent-modal__scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+}
+
+.consent-modal {
+  width: 320px;
+  height: 260px;
+  box-sizing: border-box;
+  background: var(--color-dominant-standalone);
+  border-radius: 18px;
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--color-secondary);
+  font-family: var(--font-family);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+}
+
+.consent-modal__heading {
+  font-size: var(--font-heading-size);
+  font-weight: var(--font-heading-weight);
+  line-height: var(--font-heading-line-height);
+  margin: 0 0 var(--space-sm) 0;
+}
+
+.consent-modal__body {
+  font-size: var(--font-body-size);
+  font-weight: var(--font-body-weight);
+  line-height: var(--font-body-line-height);
+  color: rgba(255, 255, 255, 0.85);
+  margin: 0;
+  flex: 1;
+}
+
+.consent-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+
+@keyframes twin-content-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ==================================================================
+ * Standalone windows shared shell (onboarding/settings/skill review)
+ * — UI-SPEC dominant-standalone opacity (no avatar imagery to anchor
+ * the eye, per the token comment above).
+ * ================================================================== */
+
+.standalone-shell {
+  /* Exactly the window height (body/#root are height:100%), so the parent's
+     `align-items: center` can no longer push a tall panel off the top — and
+     overflow-y lets the sections scroll INSIDE the shell. Without this a panel
+     taller than the viewport (e.g. Settings) clips its top with no scrollbar
+     (html,body are overflow:hidden). The sticky .settings-footer sticks to the
+     bottom of this scroll container; the fixed PanelCloseButton stays put. */
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  background: var(--color-dominant-standalone);
+  color: var(--color-secondary);
+  font-family: var(--font-family);
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  animation: twin-content-fade var(--content-fade-duration) ease-out;
+}
+
+.standalone-display {
+  font-size: var(--font-display-size);
+  font-weight: var(--font-display-weight);
+  line-height: var(--font-display-line-height);
+  margin: 0;
+}
+
+.standalone-heading {
+  font-size: var(--font-heading-size);
+  font-weight: var(--font-heading-weight);
+  line-height: var(--font-heading-line-height);
+  margin: 0;
+}
+
+/* Heading + "Experimental" badge row (Skills panel is a preview feature). */
+.standalone-heading-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.experimental-badge {
+  display: inline-block;
+  padding: 2px var(--space-sm);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #c7c0ff;
+  background: rgba(79, 70, 229, 0.18);
+  border: 1px solid rgba(79, 70, 229, 0.5);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.standalone-body {
+  font-size: var(--font-body-size);
+  font-weight: var(--font-body-weight);
+  line-height: var(--font-body-line-height);
+  color: rgba(255, 255, 255, 0.85);
+  margin: 0;
+}
+
+.standalone-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  margin-top: auto;
+}
+
+.standalone-error {
+  color: #fecaca;
+  background: rgba(220, 38, 38, 0.15);
+  border: 1px solid var(--color-destructive);
+  border-radius: 8px;
+  padding: var(--space-sm);
+  font-size: var(--font-label-size);
+  font-family: var(--font-family);
+}
+
+/* Generic destructive-filled button — Revoke & Delete / Discard Draft. */
+.btn-destructive {
+  background: var(--color-destructive);
+  border: none;
+  color: var(--color-secondary);
+  border-radius: 999px;
+  padding: var(--space-sm) var(--space-md);
+  min-height: var(--hit-target-min);
+  font-family: var(--font-family);
+  font-size: var(--font-body-size);
+  font-weight: var(--font-heading-weight);
+  cursor: pointer;
+}
+
+.btn-destructive:focus-visible,
+.btn-review:focus-visible {
+  outline: 3px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+
+.btn-destructive:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Generic frosted text field — reused by SkillReviewPanel's frontmatter
+ * fields (name/description/when_to_use), matching the collapsible-details
+ * input treatment. */
+.field-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 8px;
+  padding: var(--space-sm);
+  background: var(--color-secondary-card);
+  color: #111827;
+  font-family: var(--font-family);
+  font-size: var(--font-body-size);
+  outline: none;
+}
+
+.field-input:focus-visible {
+  box-shadow: 0 0 0 3px var(--color-accent);
+}
+
+.field-label {
+  font-size: var(--font-label-size);
+  font-weight: var(--font-label-weight);
+  line-height: var(--font-label-line-height);
+  color: rgba(255, 255, 255, 0.65);
+  margin: 0 0 var(--space-xs) 0;
+  display: block;
+}
+
+.field-error {
+  color: #fecaca;
+  font-size: var(--font-label-size);
+  margin: var(--space-xs) 0 0 0;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+/* ==================================================================
+ * OnboardingFlow (CAP-02, D-08/D-09/D-10)
+ * ================================================================== */
+
+.onboarding-dimension-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.onboarding-dimension-chip {
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: var(--font-label-size);
+  font-weight: var(--font-label-weight);
+  padding: var(--space-xs) var(--space-sm);
+}
+
+.onboarding-dimension-chip--active {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-secondary);
+  font-weight: var(--font-heading-weight);
+}
+
+/* ==================================================================
+ * SettingsPanel (D-00/D-01/D-06 configurability + D-13 consent)
+ * ================================================================== */
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.settings-section__label {
+  font-size: var(--font-body-size);
+  font-weight: var(--font-heading-weight);
+  line-height: var(--font-body-line-height);
+  margin: 0;
+}
+
+.settings-helper-text {
+  font-size: var(--font-label-size);
+  font-weight: var(--font-label-weight);
+  line-height: var(--font-label-line-height);
+  color: rgba(255, 255, 255, 0.65);
+  margin: 0;
+}
+
+.settings-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.settings-radio-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--font-body-size);
+  color: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  min-height: var(--hit-target-min);
+}
+
+.settings-radio-option--selected {
+  color: var(--color-accent);
+  font-weight: var(--font-heading-weight);
+}
+
+.consent-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.consent-list__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: var(--space-sm) var(--space-md);
+}
+
+.consent-list__repo {
+  font-size: var(--font-body-size);
+  color: var(--color-secondary);
+}
+
+.consent-list__confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  background: rgba(220, 38, 38, 0.12);
+  border: 1px solid var(--color-destructive);
+  border-radius: 12px;
+  padding: var(--space-sm) var(--space-md);
+}
+
+.consent-list__confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+
+/* ==================================================================
+ * SkillReviewPanel (CAP-05, D-11/D-12)
+ * ================================================================== */
+
+.skill-review-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+/* ==================================================================
+ * PendingQueuePanel (D-01(c) batched-queue delivery mode)
+ * ================================================================== */
+
+.queue-panel {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  color: var(--color-secondary);
+  font-family: var(--font-family);
+  animation: twin-content-fade var(--content-fade-duration) ease-out;
+}
+
+.queue-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: var(--space-sm) var(--space-md);
+}
+
+.queue-row__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.queue-row__message {
+  font-size: var(--font-body-size);
+  font-weight: var(--font-body-weight);
+  color: var(--color-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.queue-row__meta {
+  font-size: var(--font-label-size);
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* Neutral, non-destructive treatment for a once-skipped item (D-03) —
+ * deliberately NOT red; red is reserved for Revoke & Delete / Discard
+ * Draft only. */
+.queue-row__skipped {
+  font-size: var(--font-label-size);
+  color: rgba(255, 255, 255, 0.55);
+  font-style: italic;
+}
+
+.btn-review {
+  background: var(--color-accent);
+  border: none;
+  color: var(--color-secondary);
+  border-radius: 999px;
+  padding: var(--space-xs) var(--space-md);
+  min-height: var(--hit-target-min);
+  font-family: var(--font-family);
+  font-size: var(--font-body-size);
+  font-weight: var(--font-heading-weight);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.queue-empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  align-items: center;
+  text-align: center;
+  padding: var(--space-2xl) var(--space-md);
+}
+
+.standalone-launchers {
+  position: absolute;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  display: flex;
+  gap: var(--space-xs);
+  z-index: 5;
+}
+
+/* ==================================================================
+ * Glass restyle pass — extends the component blocks above so all seven
+ * components match the frameless shell. CSS-only: no component TSX was
+ * changed for styling (PendingQueuePanel's `offline` prop is a copy
+ * change for C3, not a style hook).
+ * ================================================================== */
+
+/* --- Notification badge: needs a punch-out ring to read on glass ---- */
+.notification-badge {
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.6), var(--shadow-card);
+}
+
+/* Rendered inside .shell-header now, where absolute positioning would
+   collide with the launcher buttons. Zero TSX change to the component. */
+.shell-header .notification-badge {
+  position: static;
+  top: auto;
+  right: auto;
+}
+
+/* --- Consent modal ------------------------------------------------- */
+.consent-modal__scrim {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.consent-modal {
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-shell);
+  box-shadow: var(--shadow-shell), inset 0 1px 0 var(--glass-highlight);
+}
+
+/* --- Standalone windows (onboarding / settings / skill drafter) -----
+ * These are real framed utility windows, so they paint an opaque base
+ * first — a transparent-window trick here would just show the desktop. */
+.standalone-shell {
+  background-color: var(--color-dominant);
+  background-image: var(--glass-fill);
+}
+
+/* --- Hypothesis response surface (D-02 file untouched) -------------- */
+.hypothesis-context {
+  background: var(--glass-fill-inner);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
+  backdrop-filter: blur(var(--glass-blur-inner));
+  -webkit-backdrop-filter: blur(var(--glass-blur-inner));
+}
+
+/* Transparent border reserves the space so the focus ring can't shift
+   layout when the field is focused. */
+.free-text-input {
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  transition: box-shadow var(--state-transition);
+}
+
+.hypothesis-surface__close {
+  background: var(--glass-fill-inner);
+  border: 1px solid var(--glass-border);
+  transition: background var(--state-transition);
+}
+
+.hypothesis-surface__close:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* --- Settings ------------------------------------------------------- */
+.settings-radio-option input[type='radio'] {
+  accent-color: var(--color-accent);
+  width: 16px;
+  height: 16px;
+}
+
+.settings-radio-option {
+  border-radius: var(--radius-card);
+  transition: background var(--state-transition), border-color var(--state-transition);
+}
+
+.consent-list__row {
+  background: var(--glass-fill-inner);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
+}
+
+/* --- Queue rows ----------------------------------------------------- */
+.queue-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.queue-row {
+  background: var(--glass-fill-inner);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
+  transition: background var(--state-transition);
+}
+
+.queue-row:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* --- Onboarding chips ----------------------------------------------- */
+.onboarding-dimension-chip {
+  transition: background var(--state-transition), border-color var(--state-transition),
+    color var(--state-transition);
+}
+
+/* --- Shared button interaction states (none existed before) ---------- */
+.btn-submit,
+.btn-secondary,
+.btn-skip,
+.btn-review,
+.btn-destructive {
+  transition: background var(--state-transition), border-color var(--state-transition),
+    transform 120ms ease-out;
+}
+
+.btn-submit:hover:not(:disabled) {
+  background: #5b52ea;
+}
+
+.btn-secondary:hover:not(:disabled),
+.btn-skip:hover:not(:disabled),
+.btn-review:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.btn-submit:active:not(:disabled),
+.btn-secondary:active:not(:disabled),
+.btn-skip:active:not(:disabled),
+.btn-review:active:not(:disabled),
+.btn-destructive:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* ==================================================================
+ * Reduced motion
+ *
+ * Killing the animations must NOT kill the state signal — the avatar's
+ * four states are distinguishable by ring color alone when static.
+ * ================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .avatar-stage--listening .avatar-ring--outer {
+    opacity: 1;
+    border-color: var(--color-accent);
+  }
+
+  /* Dots stop moving, but must stay visible — otherwise "Thinking" sits next
+     to three near-invisible specks. */
+  .thinking-chip__dot {
+    opacity: 1;
+  }
+
+  .avatar-stage--speaking .avatar-ring--outer {
+    opacity: 1;
+    border-color: var(--color-status-online);
+  }
+}
+
+/* ==================================================================
+ * Setup flow (Workstream C) — screens 1-5
+ *
+ * Glass, matching the shell. The Figma reference contributed the LAYOUT
+ * rhythm (centered icon -> question -> options -> bottom Next), not its
+ * pixel-art styling.
+ * ================================================================== */
+
+.setup-shell {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg) var(--space-md) var(--space-md);
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-shell);
+  box-shadow: var(--shadow-shell), inset 0 1px 0 var(--glass-highlight);
+  color: var(--color-secondary);
+  font-family: var(--font-family);
+  overflow: hidden;
+}
+
+.setup-progress {
+  display: flex;
+  gap: var(--space-xs);
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.setup-progress__pip {
+  width: 26px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  transition: background var(--state-transition);
+}
+
+.setup-progress__pip--done {
+  background: var(--color-accent);
+}
+
+.setup-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  animation: twin-content-fade var(--content-fade-duration) ease-out;
+}
+
+.setup-step__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  text-align: center;
+}
+
+.setup-step__icon {
+  width: 56px;
+  height: 56px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.setup-step__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.setup-step__title {
+  margin: 0;
+  font-size: var(--font-display-size);
+  font-weight: var(--font-display-weight);
+  line-height: var(--font-display-line-height);
+}
+
+.setup-step__help {
+  margin: 0;
+  font-size: var(--font-label-size);
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.setup-error {
+  margin: 0;
+  padding: var(--space-sm);
+  border-radius: 10px;
+  font-size: var(--font-label-size);
+  color: #fecaca;
+  background: rgba(220, 38, 38, 0.16);
+  border: 1px solid rgba(220, 38, 38, 0.5);
+}
+
+.setup-notice {
+  padding: var(--space-md);
+  border-radius: var(--radius-card);
+  background: var(--glass-fill-inner);
+  border: 1px solid var(--glass-border);
+  font-size: var(--font-body-size);
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  align-items: flex-start;
+}
+
+.setup-notice p {
+  margin: 0;
+}
+
+.setup-notice__aside {
+  font-size: var(--font-label-size);
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* --- Option lists (language, voices) -------------------------------- */
+
+.setup-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.setup-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-card);
+  border: 1px solid transparent;
+  background: var(--glass-fill-inner);
+  color: rgba(255, 255, 255, 0.88);
+  font-family: var(--font-family);
+  font-size: var(--font-body-size);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--state-transition), border-color var(--state-transition);
+}
+
+.setup-option:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.setup-option--selected {
+  border-color: var(--color-accent);
+  background: rgba(79, 70, 229, 0.22);
+  color: #fff;
+}
+
+.setup-option:focus-visible,
+.setup-option__pick:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.setup-option__check {
+  color: var(--color-accent);
+  font-weight: var(--font-heading-weight);
+}
+
+.setup-option--voice {
+  padding-right: var(--space-sm);
+}
+
+.setup-option__pick {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.setup-option__meta {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* --- Monitor picker -------------------------------------------------- */
+
+.setup-monitors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  justify-content: center;
+}
+
+.setup-monitor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+  border-radius: var(--radius-card);
+  border: 1px solid transparent;
+  background: var(--glass-fill-inner);
+  color: rgba(255, 255, 255, 0.85);
+  font-family: var(--font-family);
+  cursor: pointer;
+  transition: background var(--state-transition), border-color var(--state-transition);
+}
+
+.setup-monitor--selected {
+  border-color: var(--color-accent);
+  background: rgba(79, 70, 229, 0.22);
+}
+
+.setup-monitor:focus-visible,
+.setup-side:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.setup-monitor__screen {
+  width: 68px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 2px solid currentColor;
+  font-size: var(--font-heading-size);
+  font-weight: var(--font-heading-weight);
+}
+
+.setup-monitor--selected .setup-monitor__screen {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #fff;
+}
+
+.setup-monitor__meta {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* --- Dock side ------------------------------------------------------- */
+
+.setup-sides {
+  display: flex;
+  gap: var(--space-md);
+  justify-content: center;
+}
+
+.setup-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border-radius: var(--radius-card);
+  border: 1px solid transparent;
+  background: var(--glass-fill-inner);
+  color: rgba(255, 255, 255, 0.85);
+  font-family: var(--font-family);
+  font-size: var(--font-label-size);
+  cursor: pointer;
+  transition: background var(--state-transition), border-color var(--state-transition);
+}
+
+.setup-side--selected {
+  border-color: var(--color-accent);
+  background: rgba(79, 70, 229, 0.22);
+}
+
+/* Miniature of the real outcome: a screen with the panel docked to one edge. */
+.setup-side__screen {
+  position: relative;
+  width: 96px;
+  height: 62px;
+  border-radius: 6px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  overflow: hidden;
+}
+
+.setup-side__panel {
+  position: absolute;
+  top: 6%;
+  bottom: 6%;
+  width: 25%;
+  border-radius: 3px;
+  background: var(--color-accent);
+}
+
+.setup-side__panel--left {
+  left: 6%;
+}
+
+.setup-side__panel--right {
+  right: 6%;
+}
+
+/* --- Avatar upload --------------------------------------------------- */
+
+.setup-avatar-preview {
+  align-self: center;
+  width: 168px;
+  height: 168px;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-card);
+  background: var(--glass-fill-inner);
+}
+
+.setup-avatar-preview__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.setup-open-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.setup-wide-btn {
+  align-self: center;
+}
+
+/* --- Footer ---------------------------------------------------------- */
+
+.setup-footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.setup-footer__left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.setup-skip {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.5);
+  font-family: var(--font-family);
+  font-size: var(--font-label-size);
+  cursor: pointer;
+  min-height: var(--hit-target-min);
+  padding: 0 var(--space-xs);
+}
+
+.setup-skip:hover {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.setup-skip:focus-visible,
+.setup-next:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ==================================================================
+ * Expanded twin panel (screen 6)
+ * ================================================================== */
+
+.panel-shell {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-sm) var(--space-md);
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-shell);
+  box-shadow: var(--shadow-shell), inset 0 1px 0 var(--glass-highlight);
+  color: var(--color-secondary);
+  font-family: var(--font-family);
+  overflow: hidden;
+}
+
+.panel-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-xs);
+  min-height: var(--hit-target-min);
+  flex: 0 0 auto;
+}
+
+.panel-titlebar__name {
+  font-size: var(--font-label-size);
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.panel-avatar {
+  max-width: 200px;
+  flex: 0 0 auto;
+}
+
+.panel-launchers {
+  display: flex;
+  gap: var(--space-xs);
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.panel-launcher {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-xs);
+  border-radius: var(--radius-card);
+  border: 1px solid transparent;
+  background: var(--glass-fill-inner);
+  color: rgba(255, 255, 255, 0.82);
+  font-family: var(--font-family);
+  cursor: pointer;
+  transition: background var(--state-transition);
+}
+
+.panel-launcher:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.panel-launcher:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.panel-launcher__glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  font-size: var(--font-label-size);
+  font-weight: var(--font-heading-weight);
+}
+
+.panel-launcher__label {
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.panel-transcript {
+  flex: 1 1 auto;
+}
+
+.panel-transcript__empty {
+  margin: auto 0;
+  text-align: center;
+  font-size: var(--font-label-size);
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* Optional Mistral API key field (setup voice step + Settings). */
+.setup-key-field {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* ==================================================================
+ * Window controls — the frameless window has no native traffic lights,
+ * so these are the ONLY way to quit or minimize from the UI.
+ *
+ * macOS geometry deliberately: 12px dots, 8px apart, top-left, glyphs
+ * revealed on hover of the group. The button itself is 26px so the hit
+ * target isn't the 12px dot (native lights get away with that because
+ * the OS enlarges their tracking area; we can't).
+ * ================================================================== */
+
+.window-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+.window-control {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.window-control::before {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  transition: filter var(--state-transition);
+}
+
+.window-control--close::before { background: #ff5f57; }
+.window-control--minimize::before { background: #febc2e; }
+.window-control--zoom::before { background: #28c840; }
+
+.window-control:hover::before { filter: brightness(1.15); }
+.window-control:active::before { filter: brightness(0.85); }
+
+.window-control svg {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  stroke: rgba(0, 0, 0, 0.6);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  fill: none;
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+
+/* Glyphs appear when the cursor is anywhere over the group, matching the
+   native behaviour — you shouldn't have to hover each one to read it. */
+.window-controls:hover .window-control svg,
+.window-control:focus-visible svg {
+  opacity: 1;
+}
+
+.window-control:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: -2px;
+  border-radius: 999px;
+}
+
+/* Header row shared by the setup flow and the expanded panel. */
+.titlebar-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex: 0 0 auto;
+  min-height: 26px;
+}
+
+.titlebar-row__spacer {
+  flex: 1 1 auto;
+}
+
+/* ==================================================================
+ * v4-only surfaces carried over under the v5 glass system (quick 261117-g1o)
+ *
+ * Re-audited: every custom property these rules reference (--space-*,
+ * --color-accent, --color-secondary, --color-dominant-standalone,
+ * --font-label-size) is still defined above, with identical values, in the
+ * v5 token set. Kept verbatim from floating-avatar-test-v4.
+ * ================================================================== */
+
+/* Scheduled-task ping badge (CRON-05) — top-left, distinct from the
+ * top-right hypothesis badge via position + the 🔔 glyph, not a second
+ * semantic color (04-UI-SPEC.md §3 Color). Not enumerated in 04-UI-SPEC.md
+ * §4's CSS-additions list (that list only names the management-panel
+ * selectors) but required by §1's Component Inventory contract — added
+ * here per Rule 2 (missing critical functionality: the badge cannot render
+ * top-left without it). Reuses every other .notification-badge property. */
+.notification-badge--schedule {
+  left: var(--space-sm);
+  right: auto;
+  gap: var(--space-xs);
+  padding: 0 var(--space-sm);
+}
+
+/* Sticky Save/Cancel footer for the settings form — pinned to the bottom of
+   the (screen-height) panel and kept visible while the content scrolls. */
+.settings-footer {
+  margin-top: auto;
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-md);
+  padding-top: var(--space-md);
+  padding-bottom: var(--space-xs);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--color-dominant-standalone);
+  backdrop-filter: blur(6px);
+}
+
+/* ==================================================================
+ * ScheduledTasksPanel (CRON-07) — per-job row, modeled on .queue-row
+ * ================================================================== */
+
+.schedule-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: var(--space-sm) var(--space-md);
+}
+
+.schedule-row__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+  flex: 1;
+}
+
+.schedule-row__result {
+  font-size: var(--font-label-size);
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* Enable/disable switch — accent when on, neutral border when off, same
+ * visual language as .settings-radio-option--selected (a switch instead of
+ * a radio). */
+.schedule-toggle {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.schedule-toggle::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  transition: transform 120ms ease-out;
+}
+
+.schedule-toggle--on {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.schedule-toggle--on::after {
+  transform: translateX(18px);
+  background: var(--color-secondary);
+}
+
+.schedule-toggle:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.schedule-toggle:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Sliding toggle switch — accessible native checkbox rendered as a slider */
+.switch-row { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.switch { position: relative; display: inline-flex; flex: none; width: 38px; height: 22px; }
+.switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.switch__track { position: absolute; inset: 0; border-radius: 999px; background: var(--glass-border, rgba(255, 255, 255, 0.25)); transition: background .15s ease; }
+.switch__thumb { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); transition: transform .15s ease; }
+.switch input:checked ~ .switch__track { background: var(--color-accent, #4f46e5); }
+.switch input:checked ~ .switch__thumb { transform: translateX(16px); }
+.switch input:focus-visible ~ .switch__track { outline: 2px solid var(--color-accent, #4f46e5); outline-offset: 2px; }
+.switch input:disabled ~ .switch__track { opacity: 0.5; }

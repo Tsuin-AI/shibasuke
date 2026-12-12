@@ -1,0 +1,25 @@
+# Optional voice stack for the floating-avatar app (speech-to-text + text-to-speech).
+# NOT needed for the twin capture loop — install only if you want the avatar's
+# voice features (/transcribe, /synthesize).
+#
+# Also requires the espeak-ng SYSTEM library (KittenTTS phonemization):
+#   macOS:  brew install espeak-ng
+#   Debian: apt-get install espeak-ng
+# main.py auto-points PHONEMIZER_ESPEAK_LIBRARY at the Homebrew dylib on macOS.
+#
+# ffmpeg is also a required SYSTEM package (NOT a pip package): the
+# Whisper STT fallback and pydub audio conversion both shell out to it.
+#   macOS:  brew install ffmpeg
+#   Debian: apt-get install ffmpeg
+#
+# Local Japanese fallback: the `bark` TTS engine (TWIN_TTS_ENGINE=bark, or the
+# auto ladder once its weights are cached) uses Bark speaker presets
+# (v2/ja_speaker_*) through the already-present transformers + torch — NO new
+# hard dependency and no extra line below. The model downloads on first use
+# (~2 GB for suno/bark-small; override with TWIN_BARK_MODEL). On macOS the
+# simpler local Japanese voice is `say` with TWIN_SAY_VOICE=Kyoko.
+#
+# Install:  tsuin_server2/.venv/bin/python -m pip install -r requirements-voice.txt
+openai-whisper
+kittentts
+pydub

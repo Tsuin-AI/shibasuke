@@ -1,0 +1,27 @@
+# pip requirements the SageMaker DLC's training toolkit installs for
+# sagemaker_entrypoint.py (script mode). Pins mirror deploy/requirements-backend.txt
+# so the container matches what local_pipeline expects. torch is intentionally
+# OMITTED — it ships in the base Deep Learning Container; pinning it here would
+# fight the DLC's CUDA-matched build. The vendored trl_0_11_4 (PPO/RLOO) rides
+# in the source bundle, not here; pip `trl` below is the modern SFT/DPO trainer.
+transformers==4.57.6
+peft==0.17.1
+trl==1.8.0
+bitsandbytes==0.49.2
+accelerate==1.10.1
+datasets==5.0.0
+# RL-stage reward deps (training/requirements-training.txt): SimilarityReward
+# needs sentence-transformers; reward scoring uses evaluate. Their ABSENCE is
+# why the GRPO/PPO stage RuntimeErrors and falls back to the DPO checkpoint.
+sentence-transformers==5.6.0
+evaluate
+# tyro: the vendored trl_0_11_4 PPOConfig imports it (PPO stage only; GRPO does
+# not). Its absence makes the PPO stage RuntimeError into the DPO fallback.
+tyro
+tokenizers==0.22.2
+safetensors==0.7.0
+sentencepiece==0.2.1
+huggingface_hub==0.36.2
+# numpy 2.5.x is py3.12-only; the DLC is py3.11, so bound below it and let the
+# ML stack resolve a compatible 2.4.x (the exact numpy build is not load-bearing).
+numpy<2.5

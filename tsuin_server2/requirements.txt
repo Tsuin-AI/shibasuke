@@ -1,0 +1,40 @@
+# AI Twin backend — self-sufficient minimal-boot dependency set.
+# `pip install -r tsuin_server2/requirements.txt` yields a bootable backend
+# (LLM serving + capture loop). The audio stack is intentionally omitted here;
+# see the OPTIONAL voice group at the bottom. python-frontmatter is deliberately
+# NOT used (flagged SUS in research); frontmatter-shaped files are hand-rolled
+# with PyYAML, which ships transitively via transformers.
+
+# --- Core LLM-serving stack ---
+torch
+transformers>=4.53
+peft
+accelerate
+safetensors
+sentencepiece
+huggingface_hub
+fastapi
+uvicorn[standard]
+pydantic
+jinja2
+pandas
+numpy
+python-multipart
+sentence-transformers
+# Open-Meteo weather adapter (Phase 4 CRON-04); also the generic HTTP client.
+httpx>=0.27,<1.0
+
+# --- Capture pipeline (git observation + corpus store) ---
+GitPython>=3.1.0
+filelock>=3.19.0
+
+# --- Tests ---
+pytest>=8.0.0
+
+# --- OPTIONAL voice stack (install separately) ---
+# A flat requirements.txt cannot express a real `[voice]` extra. Install the
+# avatar's voice features (/transcribe, /synthesize) from requirements-voice.txt:
+#   openai-whisper
+#   kittentts
+#   pydub
+# These also need the SYSTEM packages ffmpeg + espeak-ng (brew/apt), not pip.

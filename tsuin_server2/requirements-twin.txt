@@ -1,0 +1,23 @@
+# Lean LLM-serving stack for the AI Twin backend (MPS / CUDA / CPU auto-detect).
+# The audio stack (whisper / kittentts / pydub) is intentionally omitted — those
+# imports are now optional in main.py, so the server boots for the twin/LLM loop
+# without them. Add them later if you need voice.
+torch
+transformers>=4.53
+peft
+accelerate
+safetensors
+sentencepiece
+huggingface_hub
+fastapi
+uvicorn[standard]
+pydantic
+jinja2
+pandas
+numpy
+python-multipart
+sentence-transformers
+# Open-Meteo weather adapter (Phase 4 CRON-04) -- already resident (0.28.1)
+# transitively via cloud_memory.py/vllm_engine.py; this pin documents it as
+# an explicit serving dependency, not a new install.
+httpx>=0.27,<1.0

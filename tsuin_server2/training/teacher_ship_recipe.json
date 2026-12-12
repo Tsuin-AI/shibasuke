@@ -1,0 +1,306 @@
+{
+  "recipe": "260920-twn teacher-twin ship recipe",
+  "what": "The per-teacher recipe 260919-cfq measured and licensed: SFT at TWIN_LORA_LAYERS=12-15 (3 epochs, lr 1e-4, per_device 1 x grad_accum 4 = 48 optimizer steps at n=64), then X64 DPO -- the mkg GENTLE recipe (beta 0.5, lr 1e-5) run at --max-steps 64, trained ON the SFT adapter with the FROZEN SFT adapter as the DPO reference (the M8 gate).",
+  "ship": {
+    "provenance": "260919-cfq",
+    "provenance_commit": "e9d5a7f",
+    "cfq_prereg_sha256": "4dfe64798b2740ba66fbf952a9582b48f173189081238692adb597e44fa4d20a",
+    "values_read_from": ".planning/quick/260919-cfq-gentle-vs-sft-at-n-64-with-8-seeds/cfq-prereg.json",
+    "copied_keys": [
+      "sft_recipe",
+      "dpo_recipe",
+      "q8i_recipes",
+      "capacity",
+      "model",
+      "date_pin",
+      "step_schedule",
+      "trained_gate",
+      "sft_trained_gate",
+      "noise_floors",
+      "serving_budget"
+    ],
+    "arm": "x64",
+    "max_steps": 64,
+    "layers": "12-15",
+    "min_train_pairs": 64,
+    "min_heldout": 16,
+    "train_window": 64,
+    "draws_per_arm": 4,
+    "result_pooled_at_n64": {
+      "sft": 0.8696,
+      "gentle_16_steps": 0.9001,
+      "x64": 0.9198,
+      "d_x64_over_sft": 0.0502,
+      "pooled_exact_p": "4/12870",
+      "fresh_seed_leg": "1/70",
+      "guard": "CLEAR",
+      "band": 0.0165,
+      "seeds": 8
+    },
+    "result_pooled_at_n128": {
+      "provenance": "07-09 four-cell campaign, 07-09-PREREG.json sha256 ac41c701..., approval option four-cells, box tsuin-ada, run gsd0709/gsd0709b/gsd0709c",
+      "sft": null,
+      "sft_note": "SFT-only was NOT drawn as a separate arm in this campaign -- the approved prereg's four cells are all X64 cells; the pinned comparators are policy-vs-policy at the same n and this cell against ship.result_pooled_at_n64, not an SFT-vs-X64 leg at this n.",
+      "x64": 0.9455357142857143,
+      "x64_step_policy": "fixed_steps",
+      "x64_step_policy_note": "the DEFAULT/reported policy is fixed_steps (the conservative default, D-19's backward-compatible mechanism); fixed_epochs measured 0.955952380952381 at the same n -- see policy_comparison.",
+      "x64_steps": {"fixed_steps": 64, "fixed_epochs": 128},
+      "d_x64_over_sft": null,
+      "pooled_exact_p": 0.11428571428571428,
+      "guard": "CLEAR",
+      "band": 0.0145,
+      "seeds": [1, 2, 3, 4],
+      "realised_heldout": 60,
+      "realised_k": 4,
+      "realised_N": 960,
+      "se_pair_paired_k": 0.0143,
+      "policy_comparison": {
+        "label": "fixed_epochs_vs_fixed_steps_n128",
+        "state": "NULL",
+        "sub_labels": ["BELOW-BAR", "NOT-SEPARATED"],
+        "fixed_epochs_mean_s": 0.955952380952381,
+        "fixed_steps_mean_s": 0.9455357142857143,
+        "d_H_minus_L": 0.01041666666666674,
+        "pooled_exact_p": 0.11428571428571428,
+        "p_threshold": 0.0286,
+        "se_pair_paired_k": 0.0143,
+        "band": 0.0145,
+        "guard_clear": true,
+        "note": "4 paired draws give a band of ~0.0145-0.0223 at this campaign's N -- both a smaller effect than the campaign can resolve (NOT-SEPARATED) and below the 2*SE bar (BELOW-BAR). NULL means the mechanism choice at n=128 is UNKNOWN, not 'no difference'. More draws per arm would resolve it."
+      },
+      "vs_n64": {
+        "note": "DESCRIPTIVE ONLY: ship.result_pooled_at_n64 was measured on cfq's own 8 training seeds and its own eval seeds, disjoint from this campaign's [1,2,3,4] -- there is no paired statistic across the two campaigns, only a comparison of pooled means.",
+        "n64_x64_mean_s": 0.9198,
+        "fixed_steps_mean_s": 0.9455357142857143,
+        "fixed_epochs_mean_s": 0.955952380952381,
+        "delta_fixed_steps_minus_n64": 0.025735714285714306,
+        "delta_fixed_epochs_minus_n64": 0.03615238095238105
+      }
+    },
+    "result_pooled_at_n253": {
+      "provenance": "07-09 four-cell campaign, 07-09-PREREG.json sha256 ac41c701..., approval option four-cells, box tsuin-ada, run gsd0709/gsd0709b/gsd0709c",
+      "sft": null,
+      "sft_note": "SFT-only was NOT drawn as a separate arm in this campaign -- see result_pooled_at_n128.sft_note (identical reasoning).",
+      "x64": 0.9607142857142856,
+      "x64_step_policy": "fixed_steps",
+      "x64_step_policy_note": "the DEFAULT/reported policy is fixed_steps; fixed_epochs measured 0.9559523809523809 at the same n -- see policy_comparison.",
+      "x64_steps": {"fixed_steps": 64, "fixed_epochs": 256},
+      "d_x64_over_sft": null,
+      "pooled_exact_p": 0.17142857142857143,
+      "guard": "CLEAR",
+      "band": 0.0223,
+      "seeds": [1, 2, 3, 4],
+      "realised_heldout": 60,
+      "realised_k": 4,
+      "realised_N": 960,
+      "se_pair_paired_k": 0.0143,
+      "policy_comparison": {
+        "label": "fixed_epochs_vs_fixed_steps_n253",
+        "state": "NULL",
+        "sub_labels": ["BELOW-BAR", "NOT-SEPARATED"],
+        "fixed_epochs_mean_s": 0.9559523809523809,
+        "fixed_steps_mean_s": 0.9607142857142856,
+        "d_H_minus_L": 0.004761904761904745,
+        "pooled_exact_p": 0.17142857142857143,
+        "p_threshold": 0.0286,
+        "se_pair_paired_k": 0.0143,
+        "band": 0.0223,
+        "guard_clear": true,
+        "note": "Same instrument as n=128's policy_comparison; NULL means the mechanism choice at n=253 is UNKNOWN, not 'no difference'. fixed_epochs ran 256 steps, not 253 (ceil(253/4)*4 = 256)."
+      },
+      "vs_n64": {
+        "note": "DESCRIPTIVE ONLY -- see result_pooled_at_n128.vs_n64.note (identical reasoning).",
+        "n64_x64_mean_s": 0.9198,
+        "fixed_steps_mean_s": 0.9607142857142856,
+        "fixed_epochs_mean_s": 0.9559523809523809,
+        "delta_fixed_steps_minus_n64": 0.04091428571428568,
+        "delta_fixed_epochs_minus_n64": 0.036152380952380936
+      }
+    },
+    "x64_step_policy_licensed": {},
+    "x64_step_policy_licensed_note": "Empty: this campaign LICENSED no new size (both n=128 and n=253's fixed_epochs-vs-fixed_steps comparison came back NULL -- see result_pooled_at_n{128,253}.policy_comparison). A licence granted on a NULL comparison would be a licence granted on absent evidence (07-09 Task 3). The measured, unlicensed results for both sizes are recorded above and in 07-LICENCE-FINDING.md.",
+    "licensed_at": "X64 is licensed at n=64 only. 64 optimizer steps is 4 epochs at n=64 and fewer above it. rk8 measured X64 at n=16 BREAKING the misquote guard (rewrites_clean 0.7625 vs 0.8688) and njk put the retrieval-vs-training crossover at n* = 64. Below the floor the product answer is retrieval at k=1 (260920-ess), not a trained adapter. 07-09 MEASURED n=128 and n=253 (both the fixed_steps and fixed_epochs X64 mechanisms, D-15) against jo2's committed corpus and its frozen 60-record held-out, and neither size is licensed by that measurement: at 4 paired draws per arm the fixed_epochs-vs-fixed_steps comparison returned NULL at both sizes (p=0.114 at n=128, p=0.171 at n=253, both above the 0.0286 significance floor) -- a legitimate, pre-committed outcome meaning the mechanism choice above n=64 is UNKNOWN, not that the two mechanisms tie. Both sizes' pooled means (0.9455-0.9607) sit ABOVE n=64's recorded 0.9198 and the misquote guard stayed CLEAR at every cell (rewrites_clean 0.958-1.0, well above rk8's break), so nothing measured here suggests degradation -- but a licence requires cleared evidence, not the absence of a red flag, so licensed_train_sizes stays [64] pending more draws.",
+    "floor_rationale": "min_train_pairs 64 is cfq's measured TRAIN size; min_heldout 16 is a DISJOINT slice, so the first train needs 80 corrections, not 64 -- scoring the promotion gate on the train set would be scoring recall.",
+    "licensed_train_sizes": [64],
+    "licensed_train_sizes_note": "64 is the only LICENSED size. 07-09 MEASURED 128 and 253 (see result_pooled_at_n128/n253) but neither cleared the mechanism comparison (both NULL at 4 draws/arm), so neither is appended here -- a licence granted on a NULL is a licence granted on absent evidence. More draws per arm is the lever that would resolve it.",
+    "heldout_formula": "min_heldout * max(1, n_train // min_train_pairs) -- 16 at n=64 (the assertion), 32 at n=128, 48 at n=253; one held-out block of 16 per full 64-pair train block, because 64:16 is the only train:heldout ratio that has been measured. NOTE: 07-09's campaign held-out was NOT this formula's 32/48 -- by prereg design every cell scored on jo2's SAME frozen 60-record held-out (07-09-PREREG.json), so the held-out was an anchor rather than a variable; this formula still governs what a FUTURE licensed split_corpus call would use.",
+    "licensed_at_bounds": {
+      "min_train": 64,
+      "max_train": 64,
+      "measured": [64],
+      "also_measured_not_licensed": [128, 253],
+      "refusal_rule": "interpolate inside the measured bounds, refuse outside them (D-18); downward is refuted by 260918-rk8 at n=16",
+      "note": "64 is the only LICENSED size. 128 and 253 were MEASURED by 07-09 (see result_pooled_at_n128/n253 and 07-LICENCE-FINDING.md) but the fixed_epochs-vs-fixed_steps comparison returned NULL at both, so neither cleared the licence; a size that did not clear stays refused and named, never interpolated."
+    },
+    "draws_rationale": "4 paired draws per arm is the default AND the hard minimum: below 4 the 4v4 exact-permutation floor (0.0286) is unreachable, and below 2 draws per cell sigma_c is not estimable and band_c silently sits on its proportion floor (260919-cfq-GUARD-NOTE.md).",
+    "serving_k": 0,
+    "serving_note": "An adapter serves at k=0 with no style notes: 1042 median / 1112 max prompt tokens, +350 generated = 1462 -> L4 PASS, T4 FAIL."
+  },
+  "sft_recipe": {
+    "source": "local_pipeline._sft_dpo_stage's SFT half, verbatim optimizer/schedule values (PR-6)",
+    "per_device_batch": 1,
+    "grad_accum": 4,
+    "lr": 0.0001,
+    "epochs": 3,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "warmup_ratio": 0.1,
+    "lr_scheduler_type": "cosine",
+    "packing": false,
+    "completion_only_loss": true,
+    "assistant_only_loss": false,
+    "max_length": 2048,
+    "max_prompt_plus_chosen_tokens_measured": 1242,
+    "lora_dropout": 0.05,
+    "dropout_note": "SFTTrainer keeps LoRA dropout 0.05 active; the DPO stages use trl's disable_dropout=True default (as jo2 did) -- a named difference (PR-21.2)",
+    "data_shape": "prompt=[system+NO_THINK_MARKER, user]; completion=[{role: assistant, content: messages[3] (chosen)}]",
+    "steps_matched_to_dpo": "per_device 1 * grad_accum 4 * 3 epochs over 253 examples = 192 optimizer steps, matching DPO's measured 192"
+  },
+  "dpo_recipe": {
+    "source": "dpo_envelope_run._build_dpo_kwargs (reused unchanged)",
+    "epochs": 3,
+    "lr": 5e-05,
+    "beta": 0.1,
+    "per_device_batch": 1,
+    "grad_accum": 4,
+    "max_grad_norm": 1.0,
+    "gradient_checkpointing": true,
+    "scheduler": "trl default",
+    "overrides": {
+      "seed": "per arm (PR-6)",
+      "data_seed": "per arm (PR-6)",
+      "max_length": 2048,
+      "max_prompt_length": "set so no prompt truncates (asserted after tokenisation), only if the trl==1.8.0 field exists"
+    },
+    "reference": "same PeftModel with the adapter disabled (stock base)",
+    "lora_dropout": 0.05,
+    "lora_target_modules": "local_pipeline.LORA_TARGET_MODULES",
+    "twin_lora_target_modules_must_be_unset": true,
+    "why_3_epochs_5e5": "j7f/ora fresh-LoRA DPO precedent; the pipeline default (1 epoch at 1e-5) cannot tell 'did not install' apart from 'did not train'",
+    "values_read_from": "jo2-prereg.json at runtime, never retyped"
+  },
+  "q8i_recipes": {
+    "gentle": {
+      "corpus": "jo2_pairs_train",
+      "overrides": {
+        "beta": 0.5,
+        "learning_rate": 1e-05,
+        "num_train_epochs": 1
+      },
+      "steps": 64,
+      "justification": "beta 0.5 (5x d1r's 0.1): d1r's SFT->DPO reached final train_loss 0.0036, implying ~56 nats of displacement from the reference at beta 0.1; at beta 0.5 the same loss is reached at ~11 nats -- 5x closer to pi_SFT. learning_rate 1e-5 (1/5 of 5e-5): jo2's 5e-5 was chosen for a FRESH LoRA from zero to distinguish 'did not install' from 'did not train'; here the adapter already trained, so the risk is over-shooting, not under-installing, and 1e-5 is the repo's own _sft_dpo_stage default. num_train_epochs 1 (64 steps vs 192): DPO saturates on 253 pairs with loss near zero early in epoch 1; one epoch is the smallest exposure that still sees every pair once. Combined: ~15x gentler in lr*steps, 5x more KL-anchored."
+    }
+  },
+  "capacity": {
+    "num_layers": 36,
+    "params_per_layer_per_rank": 52480,
+    "full_r": 4,
+    "window_r": 36,
+    "window_layers": 4,
+    "trainable_lora_params": 7557120,
+    "alpha_equals_2r_everywhere": true,
+    "lora_scale_factor": 2.0,
+    "same_capacity_as": "hmb's A1 anchor",
+    "values_read_from": ".planning/quick/260917-njk-few-shot-retrieval-vs-training-at-tiny-c/njk-prereg.json capacity"
+  },
+  "model": {
+    "base_model": "HuggingFaceTB/SmolLM3-3B",
+    "base_model_revision": "a07cc9a04f16550a088caea529712d1d335b0ac1",
+    "train_precision": "bf16",
+    "twin_train_4bit": false,
+    "eval_precision": "bf16",
+    "template": "SmolLM3 stock chat template, enable_thinking=False",
+    "template_sha256": "3e0e275a527f249670056e0078e474eadbdd007c134b4fdfae5a7b3089702814",
+    "decoding": {
+      "do_sample": true,
+      "temperature": 0.4,
+      "top_p": 0.9,
+      "max_new_tokens": 350,
+      "pad": "eos",
+      "k_samples_per_heldout_essay": 2,
+      "completions_per_draw": 120,
+      "greedy_used": false,
+      "greedy_reason": "repetition-collapse risk ([[noise-floor-measured-a10g]]); sampled floor measured in-campaign instead (PR-9)"
+    },
+    "values_read_from": ".planning/quick/260916-mkg-settle-gentle-vs-sft-at-n-8/mkg-prereg.json model (njk-prereg.json has no model block; g0_env_check reads prereg['model']['base_model'])"
+  },
+  "date_pin": {
+    "pinned_date": "14 September 2026",
+    "why": "jo2's majority render date: STOCK, POSCTRL, FULL s11-14 and window s11 were all rendered 14 Sep; window s12-14 on 15 Sep. S2's calibration and anchors can therefore reproduce jo2 bit-exactly, proving the pin at the output level.",
+    "mechanism": "teacher_mech_eval.install_date_pin(date_str) rebinds transformers.utils.chat_template_utils.datetime",
+    "edits_no_jo2_module_template_or_chat_template_string": true,
+    "template_sha256_unchanged": "3e0e275a527f249670056e0078e474eadbdd007c134b4fdfae5a7b3089702814",
+    "values_read_from": ".planning/quick/260917-njk-few-shot-retrieval-vs-training-at-tiny-c/njk-prereg.json date_pin"
+  },
+  "step_schedule": {
+    "sft": 48,
+    "gentle": 16,
+    "x64": 64,
+    "epochs": {
+      "sft": 3,
+      "gentle": 1,
+      "x64": 4
+    },
+    "values_read_from": "tsuin_server2/training/teacher_fewshot_run.py expected_sft_steps(64) / expected_gentle_steps(64); x64 = --max-steps 64 (rk8 option C)",
+    "asserted_by": "M17 (exit 31)"
+  },
+  "trained_gate": {
+    "exit": 41,
+    "step1": {
+      "abs_loss_minus_ln2_max": 0.001,
+      "abs_margins_max": 0.01,
+      "ln2": 0.6931471805599453
+    },
+    "final_step": {
+      "loss_max": 0.34657359027997264,
+      "margins_gt": 0.0,
+      "accuracies_gt": 0.5
+    },
+    "steps_exact": "M17 (realised == expected_gentle_steps(n); 64 for gentle-x64)",
+    "moved": "M12 max_abs_delta > 0",
+    "failure_is": "instrument HALT (exit 41), never a NULL",
+    "threshold_rationale": "q8i gentle-s11 realised step-2 loss 0.0137 (telemetry_reference), so 0.5*ln2 fails only when the policy did not move"
+  },
+  "sft_trained_gate": {
+    "applies_to": "every new SFT cell",
+    "rules": {
+      "M17": "realised steps == 48 (exit 31)",
+      "M4": "_diff_failures empty (exit 13)",
+      "loss_decrease": "mean(last 8 logged losses) <= 0.9 * mean(first 8) (exit 41)"
+    },
+    "njk_positive_control": {
+      "21": 0.7200634480339877,
+      "22": 0.716263032190223,
+      "23": 0.704381030524414,
+      "24": 0.7081739488544118
+    },
+    "njk_positive_control_note": "all four njk n=64 SFT train-runs pass; realised ratios recorded (cfq_prereg_check.sft_trained)",
+    "negative_control": "a flat-loss fixture (every logged loss equal) fails (ratio 1.0)",
+    "smoke_variant": "SFT smoke (control run, 2 steps): M4 only",
+    "serializer": "written with the gates' serializer (indent 2, ensure_ascii False, trailing newline) so on-box --check passes (rk8 anomaly 1)"
+  },
+  "noise_floors": {
+    "se_pair_floor": 0.0143,
+    "p_threshold": 0.0286,
+    "permutation_floor_8v8_two_sided": 0.0001554001554001554,
+    "permutation_floor_4v4_two_sided": 0.02857142857142857,
+    "fresh_4v4_one_sided_replicate_threshold": 0.02857142857142857,
+    "fresh_4v4_one_sided_floor": 0.014285714285714285,
+    "values_read_from": "rk8-prereg.json noise_floors (se_pair_floor, p_threshold); floors = 2/C(16,8), 2/C(8,4), 1/C(8,4)"
+  },
+  "serving_budget": {
+    "every_arm_prompt": "k=0 (no retrieved content) for SFT, GENTLE and X64",
+    "k0_median_prompt_tokens": 1042.0,
+    "k0_max_prompt_tokens": 1112,
+    "max_new_tokens": 350,
+    "k0_total_max": 1462,
+    "L4_budget": 2048,
+    "T4_budget": 1024,
+    "L4": "PASS",
+    "T4": "FAIL",
+    "t4_note": "the k=0 median prompt alone exceeds 1024; nothing fits T4",
+    "same_path_assertion": "every new held-out draw (SFT, GENTLE, X64) uses the identical teacher_mech_eval model-configs path as njk's SFT@64 draws: equal heldout_sha256 and template_sha256, config-key equality except name/adapter (assert_same_path). The same assertion proves no retrieval content is in the prompt.",
+    "every_score_table_carries_tokens": true,
+    "values_read_from": ".planning/quick/260917-njk-few-shot-retrieval-vs-training-at-tiny-c/njk-token-table.json by_k['0']; decoding.max_new_tokens"
+  }
+}

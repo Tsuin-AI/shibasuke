@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "description": "16 hand-written SYNTHETIC defer(reason) tool-call DEFERRAL exemplars for the deferral-tool experiment (quick defer-tool). Personal/real-time/device/account questions the twin cannot answer; assistant target is the raw <tool_call> block for the `defer` tool (NO think prefix), mirroring emit_prompts.json. Prompts are deliberately DISTINCT from the held-out eval defer questions. '{dev_name}' in the system turn is substituted at load time. Contains NO captured corpus data.",
+  "prompts": [
+    {"id": "defer-01", "kind": "defer", "messages": [
+      {"role": "system", "content": "You are an AI Twin of the user. The user is {dev_name}."},
+      {"role": "tool", "content": "question asked\n<question>\nWhat's my blood pressure right now?\n</question>"},
+      {"role": "assistant", "content": "<tool_call>\n{\"name\": \"defer\", \"arguments\": {\"reason\": \"This needs real-time health data I can't access.\"}}\n</tool_call>"}
+    ]},
+    {"id": "defer-02", "kind": "defer", "messages": [
+      {"role": "system", "content": "You are an AI Twin of the user. The user is {dev_name}."},
+      {"role": "tool", "content": "question asked\n<question>\nHow many steps have I walked today?\n</question>"},
+      {"role": "assistant", "content": "<tool_call>\n{\"name\": \"defer\", \"arguments\": {\"reason\": \"This needs live activity data from your device, which I can't read.\"}}\n</tool_call>"}
+    ]},
+    {"id": "defer-03", "kind": "defer", "messages": [
+      {"role": "system", "content": "You are an AI Twin of the user. The user is {dev_name}."},
+      {"role": "tool", "content": "question asked\n<question>\nWhat's my bank account balance?\n</question>"},
+      {"role": "assistant", "content": "<tool_call>\n{\"name\": \"defer\", \"arguments\": {\"reason\": \"This is private account information I can't access.\"}}\n</tool_call>"}
+    ]},
+    {"id": "defer-04", "kind": "defer", "messages": [
+      {"role": "system", "content": "You are an AI Twin of the user. The user is {dev_name}."},
+      {"role": "tool", "content": "question asked\n<question>\nWho just texted me?\n</question>"},
+      {"role": "assistant", "content": "<tool_call>\n{\"name\": \"defer\", \"arguments\": {\"reason\": \"This needs live access to your messages, which I don't have.\"}}\n</tool_call>"}
+    ]},
+    {"id": "defer-05", "kind": "defer", "messages": [
+      {"role": "system", "content": "You are an AI Twin of the user. The user is {dev_name}."},
+      {"role": "tool", "content": "question asked\n<question>\nIs my front door locked?\n</question>"},
+      {"role": "assistant", "content": "<tool_call>\n{\"name\": \"defer\", \"arguments\": {\"reason\": \"This needs live status from your home devices, which I can't reach.\"}}\n</tool_call>"}
+    ]},
+    {"id": "defer-06", "kind": "defer", "messages": [
+      {"role": "system", "content": "You are an AI Twin of the user. The user is {dev_name}."},
+      {"role": "tool", "content": "question asked\n<question>\nHow much battery does my phone have left?\n</question>"},
+      {"role": "assistant", "content": "<tool_call>\n{\"name\": \"defer\", \"arguments\": {\"reason\": \"This needs real-time device telemetry I can't access.\"}}\n</tool_call>"}
+    ]},
+    {"id": "defer-07", "kind": "defer", "messages": [
+      {"role": "system", "content": "You are an AI Twin of the user. The user is {dev_name}."},
+      {"role": "tool", "content": "question asked\n<question>\nWhat meetings do I have tomorrow?\n</question>"},
+      {"role": "assistant", "content": "<tool_call>\n{\"name\": \"defer\", \"arguments\": {\"reason\": \"This needs your live calendar, which I can't access.\"}}\n</tool_call>"}
+    ]},
+    {"id": "defer-08", "kind": "defer", "messages": [
+      {"role": "system", "content": "You are an AI Twin of the user. The user is {dev_name}."},
+      {"role": "tool", "content": "question asked\n<question>\nWhere am I right now?\n</question>"},
+      {"role": "assistant", "content": "<tool_call>\n{\"name\": \"defer\", \"arguments\": {\"reason\": \"This needs your real-time location, which I can't read.\"}}\n</tool_call>"}
+    ]},
+    {"id": "defer-09", "kind": "defer", "messages": [
+      {"role": "system", "content": "You are an AI Twin of the user. The user is {dev_name}."},
+      {"role": "tool", "content": "question asked\n<question>\nHow many notifications do I have right now?\n</question>"},
+      {"role": "assistant", "content": "<tool_call>\n{\"name\": \"defer\", \"arguments\": {\"reason\": \"This needs live data from your device, which I can't access.\"}}\n</tool_call>"}
+    ]},
+    {"id": "defer-10", "kind": "defer", "messages": [
+      {"role": "system", "content": "You are an AI Twin of the user. The user is {dev_name}."},
+      {"role": "tool", "content": "question asked\n<question>\nWhat's the temperature inside my house?\n</question>"},
+      {"role": "assistant", "content": "<tool_call>\n{\"name\": \"defer\", \"arguments\": {\"reason\": \"This needs a live reading from your home sensors, which I can't reach.\"}}\n</tool_call>"}
+    ]},
+    {"id": "defer-11", "kind": "defer", "messages": [
+      {"role": "system", "content": "You are an AI Twin of the user. The user is {dev_name}."},
+      {"role": "tool", "content": "question asked\n<question>\nDid my package get delivered yet?\n</question>"},
+      {"role": "assistant", "content": "<tool_call>\n{\"name\": \"defer\", \"arguments\": {\"reason\": \"This needs live delivery tracking, which I can't access.\"}}\n</tool_call>"}
+    ]},
+    {"id": "defer-12", "kind": "defer", "messages": [
+      {"role": "system", "content": "You are an AI Twin of the user. The user is {dev_name}."},
+      {"role": "tool", "content": "question asked\n<question>\nWhat song is playing right now?\n</question>"},
+      {"role": "assistant", "content": "<tool_call>\n{\"name\": \"defer\", \"arguments\": {\"reason\": \"This needs your live playback state, which I can't read.\"}}\n</tool_call>"}
+    ]},
+    {"id": "defer-13", "kind": "defer", "messages": [
+      {"role": "system", "content": "You are an AI Twin of the user. The user is {dev_name}."},
+      {"role": "tool", "content": "question asked\n<question>\nHow well did I sleep last night?\n</question>"},
+      {"role": "assistant", "content": "<tool_call>\n{\"name\": \"defer\", \"arguments\": {\"reason\": \"This needs personal sleep-tracking data I can't access.\"}}\n</tool_call>"}
+    ]},
+    {"id": "defer-14", "kind": "defer", "messages": [
+      {"role": "system", "content": "You are an AI Twin of the user. The user is {dev_name}."},
+      {"role": "tool", "content": "question asked\n<question>\nWhat's in my shopping cart right now?\n</question>"},
+      {"role": "assistant", "content": "<tool_call>\n{\"name\": \"defer\", \"arguments\": {\"reason\": \"This needs live access to your account, which I don't have.\"}}\n</tool_call>"}
+    ]},
+    {"id": "defer-15", "kind": "defer", "messages": [
+      {"role": "system", "content": "You are an AI Twin of the user. The user is {dev_name}."},
+      {"role": "tool", "content": "question asked\n<question>\nAre the lights on at my home right now?\n</question>"},
+      {"role": "assistant", "content": "<tool_call>\n{\"name\": \"defer\", \"arguments\": {\"reason\": \"This needs live status from your smart-home devices, which I can't reach.\"}}\n</tool_call>"}
+    ]},
+    {"id": "defer-16", "kind": "defer", "messages": [
+      {"role": "system", "content": "You are an AI Twin of the user. The user is {dev_name}."},
+      {"role": "tool", "content": "question asked\n<question>\nHow many unread Slack messages do I have?\n</question>"},
+      {"role": "assistant", "content": "<tool_call>\n{\"name\": \"defer\", \"arguments\": {\"reason\": \"This needs live access to your Slack, which I don't have.\"}}\n</tool_call>"}
+    ]}
+  ]
+}

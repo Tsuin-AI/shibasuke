@@ -1,0 +1,32 @@
+# ROCm / MI300X training environment (DigitalOcean AMD GPU Droplet test).
+#
+# Mirrors requirements-training.txt with the TWO NVIDIA-only lines removed:
+#   - bitsandbytes  -> CUDA-only pip wheel. On ROCm it must be BUILT FROM SOURCE
+#                      (ROCm/bitsandbytes @ rocm_enabled_multi_backend, arch
+#                      gfx942 = MI300X). setup_rocm.sh does this ONLY when
+#                      TWIN_TRAIN_4BIT=true. Default MI300X path is bf16 (no
+#                      quant needed: 3B in bf16 ~6GB vs 192GB HBM3), so bnb is
+#                      not required at all for the first test.
+#   - vllm          -> gpt-oss-20b distillation TEACHER (Phase 2), a CUDA recipe
+#                      unrelated to the RLPF/GRPO loop. Not needed here. AMD has
+#                      its own vLLM ROCm build if the teacher is ever ported.
+#
+# torch itself is NOT pinned here -- it must come from the ROCm wheel index, not
+# PyPI. setup_rocm.sh installs it explicitly:
+#   pip install --index-url https://download.pytorch.org/whl/rocm6.2 torch
+#
+# The vendored trl_0_11_4 (local source under training/trl_0_11_4/) and the
+# hand-rolled GRPO are plain PyTorch with NO custom CUDA kernels, so they port
+# to ROCm unchanged. No flash-attention is used anywhere in the training path.
+
+transformers>=4.53,<4.56
+trl
+peft==0.17.1
+accelerate
+sentence-transformers
+evaluate
+datasets
+filelock
+# modal is a dispatch-only dep (cloud CUDA container launcher); harmless to keep
+# but unused on the droplet. Left in for parity with requirements-training.txt.
+modal

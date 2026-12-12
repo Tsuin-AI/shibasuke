@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# Node / Electron
+node_modules/
+dist/
+dist-electron/
+# Env / secrets (never commit)
+.env
+.env.*
+!.env.example
+twin.config.json
+# Local data / adapters
+data/
+*.jsonl

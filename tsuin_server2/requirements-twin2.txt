@@ -1,0 +1,44 @@
+# Phase 2 (AI Twin) additions on top of requirements.txt + requirements-twin.txt.
+#
+# strands-agents and discord.py are the two NEW dependencies for the twin
+# harness (Strands Agents SDK) and the Discord query surface. Both were
+# flagged [SUS] by the automated package-legitimacy seam (a known
+# false-positive in this environment: PyPI's download-stat fields never
+# populate here, so every package trips "unknown-downloads"; strands-agents
+# additionally trips "too-new" because the seam only inspects the latest
+# version's upload date). Both were individually cross-verified against
+# authoritative sources and Approved (override) in
+# .planning/phases/02-ai-twin/02-RESEARCH.md § "Package Legitimacy Audit"
+# (same override-with-evidence precedent as GitPython/filelock in
+# requirements.txt):
+#   - strands-agents: AWS's official open-source agent SDK
+#     (github.com/strands-agents, strandsagents.com); first release
+#     2025-05-14, 66 releases, actively maintained.
+#   - discord.py: the de facto standard async Discord bot library
+#     (github.com/Rapptz/discord.py), verified via direct source fetch.
+#
+# strands-agents requires Python >=3.10 — this is why Phase 2 moves the
+# whole tsuin_server2 backend to a new venv (tsuin_server2/.venv310)
+# instead of reusing the existing 3.9.6 .venv.
+
+strands-agents==1.47.0
+discord.py==2.7.1
+
+# --- Model-stack pins (regression guard for the .venv310 interpreter move) ----
+# requirements-twin.txt leaves the model stack unpinned, so a fresh install on
+# Python 3.12 pulls transformers 5.x / torch 2.13 / peft 0.19. transformers 5.x
+# changed apply_chat_template(tokenize=True, return_tensors="pt") to return a
+# BatchEncoding instead of a raw tensor, which breaks the Phase 1 serving path
+# (capture/inference.py generate_completion/generate_hypothesis and main.py's
+# /complete endpoint all do `MODEL.generate(inputs)` on that return value).
+# Pin the whole serving stack to the exact versions Phase 1 was validated
+# against in the original .venv (see 02-RESEARCH § Environment Availability,
+# which lists these as current and 3.10+-compatible) so the interpreter move is
+# a faithful reproduction with no runtime regression. strands-agents imposes no
+# transformers/torch/peft constraint, so these pins are safe.
+torch==2.8.0
+transformers==4.57.6
+peft==0.17.1
+accelerate==1.10.1
+tokenizers==0.22.2
+safetensors==0.7.0

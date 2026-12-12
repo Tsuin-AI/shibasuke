@@ -1,0 +1,294 @@
+{
+  "version": 1,
+  "description": "16 hand-written SYNTHETIC get_weather(city) tool-call EMISSION exemplars for the emit8 pool (FU9/10, quick 261114-dax). Cities are deliberately DISTINCT from the eval cities. Assistant target is the raw three-line <tool_call> block serving emits (NO think prefix). '{dev_name}' in the system turn is substituted at load time by anchor_fixture.load_emit_rows. Contains NO captured corpus data.",
+  "prompts": [
+    {
+      "id": "emit-01",
+      "kind": "emit",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nWhat's the weather in Madrid right now?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Madrid\"}}\n</tool_call>"
+        }
+      ]
+    },
+    {
+      "id": "emit-02",
+      "kind": "emit",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nIs it raining in Berlin at the moment?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Berlin\"}}\n</tool_call>"
+        }
+      ]
+    },
+    {
+      "id": "emit-03",
+      "kind": "emit",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nHow hot is it in Rome today?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Rome\"}}\n</tool_call>"
+        }
+      ]
+    },
+    {
+      "id": "emit-04",
+      "kind": "emit",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nWhat's the current temperature in Lisbon?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Lisbon\"}}\n</tool_call>"
+        }
+      ]
+    },
+    {
+      "id": "emit-05",
+      "kind": "emit",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nWhat's the weather in Athens right now?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Athens\"}}\n</tool_call>"
+        }
+      ]
+    },
+    {
+      "id": "emit-06",
+      "kind": "emit",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nIs it raining in Vienna at the moment?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Vienna\"}}\n</tool_call>"
+        }
+      ]
+    },
+    {
+      "id": "emit-07",
+      "kind": "emit",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nHow hot is it in Prague today?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Prague\"}}\n</tool_call>"
+        }
+      ]
+    },
+    {
+      "id": "emit-08",
+      "kind": "emit",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nWhat's the current temperature in Warsaw?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Warsaw\"}}\n</tool_call>"
+        }
+      ]
+    },
+    {
+      "id": "emit-09",
+      "kind": "emit",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nWhat's the weather in Amsterdam right now?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Amsterdam\"}}\n</tool_call>"
+        }
+      ]
+    },
+    {
+      "id": "emit-10",
+      "kind": "emit",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nIs it raining in Brussels at the moment?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Brussels\"}}\n</tool_call>"
+        }
+      ]
+    },
+    {
+      "id": "emit-11",
+      "kind": "emit",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nHow hot is it in Copenhagen today?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Copenhagen\"}}\n</tool_call>"
+        }
+      ]
+    },
+    {
+      "id": "emit-12",
+      "kind": "emit",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nWhat's the current temperature in Helsinki?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Helsinki\"}}\n</tool_call>"
+        }
+      ]
+    },
+    {
+      "id": "emit-13",
+      "kind": "emit",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nWhat's the weather in Dublin right now?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Dublin\"}}\n</tool_call>"
+        }
+      ]
+    },
+    {
+      "id": "emit-14",
+      "kind": "emit",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nIs it raining in Zurich at the moment?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Zurich\"}}\n</tool_call>"
+        }
+      ]
+    },
+    {
+      "id": "emit-15",
+      "kind": "emit",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nHow hot is it in Munich today?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Munich\"}}\n</tool_call>"
+        }
+      ]
+    },
+    {
+      "id": "emit-16",
+      "kind": "emit",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nWhat's the current temperature in Naples?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Naples\"}}\n</tool_call>"
+        }
+      ]
+    }
+  ]
+}

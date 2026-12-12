@@ -1,0 +1,11 @@
+This directory vendors a pruned copy of TRL (Transformer Reinforcement Learning)
+version 0.11.4, developed by Hugging Face and contributors.
+
+  Upstream:  https://github.com/huggingface/trl (tag v0.11.4)
+  License:   Apache License, Version 2.0
+
+TRL is licensed under the Apache License 2.0; see the LICENSE file distributed
+with the upstream project at the URL above. This vendored copy is included
+unmodified in substance for reproducibility of the training pipeline and remains
+under its original Apache-2.0 terms, separate from this project's BSD-4-Clause
+license (see the repository-root LICENSE).

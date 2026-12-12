@@ -1,0 +1,635 @@
+/* src/index.css
+ *
+ * Document reset + the chrome that ONLY App.tsx renders (shell, header, avatar
+ * stage, transcript, banner, chat bar, icon buttons).
+ *
+ * Split rule: every component imports design-tokens.css but NOT this file, so
+ * anything a component renders must be styled there. Token :root declarations
+ * also live there — this file only consumes them.
+ */
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  /* Was #0f172a with a "debug background - we'll make transparent later" note.
+     The window is frameless + transparent now, so the page must not paint. */
+  background: transparent;
+  font-family: var(--font-family);
+  -webkit-font-smoothing: antialiased;
+}
+
+html,
+body {
+  overflow: hidden;
+}
+
+body {
+  box-sizing: border-box;
+  /* --shell-gutter is 0: the shell must fill the window edge to edge so the
+     macOS resize hotspot lands on the visible dark edge rather than on a strip
+     of transparent padding outside it. See the token's comment. */
+  padding: var(--shell-gutter);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#root {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ==================================================================
+ * Floating shell — the painted glass
+ *
+ * Note: backdrop-filter on THIS element would blur nothing. Chromium samples
+ * the backdrop from within the page's own compositing tree, and behind a
+ * transparent Electron window there is nothing painted. So the shell fakes
+ * depth with a layered gradient + rim light, and backdrop-filter is applied
+ * only to INNER elements (chat bar, transcript, icon buttons) which sit over
+ * the shell's own paint and the avatar and therefore blur real content.
+ * ================================================================== */
+
+.floating-shell {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  /* Fills the window rather than hugging its content, so the glass edge and
+     the window edge (and therefore the resize hotspot) are the same line. */
+  height: 100%;
+  box-sizing: border-box;
+  padding: var(--space-sm) var(--space-sm) var(--space-md);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-sm);
+  overflow: hidden;
+
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-shell);
+  box-shadow: var(--shadow-shell), inset 0 1px 0 var(--glass-highlight);
+  color: var(--color-secondary);
+}
+
+/* Lit-from-above highlight. Pointer-events off so it never eats a drag. */
+.floating-shell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(120% 70% at 20% 0%, rgba(255, 255, 255, 0.1), transparent 60%);
+  pointer-events: none;
+}
+
+.floating-shell > * {
+  position: relative;
+}
+
+.queue-shell {
+  max-width: 420px;
+}
+
+/* ==================================================================
+ * Shell header — status pill + launchers
+ * ================================================================== */
+
+.shell-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: 0 var(--space-xs);
+  min-height: var(--hit-target-min);
+  flex: 0 0 auto;
+}
+
+.shell-header__right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* Non-interactive on purpose, and deliberately WITHOUT .no-drag — a frameless
+   window needs all the grab surface it can get. */
+/* Takes the slack between the window controls and the launchers, and
+   truncates rather than pushing either off the 360px shell. */
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 var(--space-xs);
+  cursor: default;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex: 0 0 auto;
+  background: var(--color-status-idle);
+  transition: background var(--state-transition);
+}
+
+.status-dot--online {
+  background: var(--color-status-online);
+  box-shadow: 0 0 8px var(--color-status-online);
+}
+
+/* Amber, NOT --color-destructive: offline is recoverable, not destructive.
+   Destructive red stays reserved for Revoke & Delete / Discard Draft. */
+.status-dot--offline {
+  background: var(--color-status-degraded);
+  box-shadow: 0 0 8px var(--color-status-degraded);
+}
+
+.status-dot--connecting {
+  background: var(--color-status-idle);
+}
+
+.status-pill__text {
+  font-size: 11px;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==================================================================
+ * Avatar stage — idle / listening / thinking / speaking
+ * ================================================================== */
+
+.avatar-stage {
+  position: relative;
+  align-self: center;
+  flex: 0 1 auto;
+  width: 100%;
+  max-width: 236px;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-card);
+  overflow: visible;
+  transition: filter var(--state-transition);
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-card);
+  animation: twin-breathe 6s ease-in-out infinite;
+}
+
+.avatar-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: calc(var(--radius-card) + 6px);
+  border: 2px solid transparent;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--state-transition);
+}
+
+.avatar-ring--outer {
+  inset: -10px;
+  border-radius: calc(var(--radius-card) + 10px);
+}
+
+/* listening — accent ripple */
+.avatar-stage--listening {
+  filter: drop-shadow(0 0 16px var(--avatar-glow-listening));
+}
+.avatar-stage--listening .avatar-ring--outer {
+  opacity: 1;
+  border-color: var(--color-accent);
+  animation: twin-ripple 1.6s ease-out infinite;
+}
+
+/* thinking — a labelled chip, NOT a rotating ring. The ring read as an
+   ambient blob orbiting the avatar rather than as status; the word does the
+   work now, and a soft accent glow carries the state at a glance. */
+.avatar-stage--thinking {
+  filter: drop-shadow(0 0 14px var(--avatar-glow-listening));
+}
+
+.thinking-chip {
+  position: absolute;
+  bottom: var(--space-sm);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(var(--glass-blur-inner));
+  -webkit-backdrop-filter: blur(var(--glass-blur-inner));
+  box-shadow: var(--shadow-card);
+  font-size: var(--font-label-size);
+  color: rgba(255, 255, 255, 0.92);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: twin-content-fade var(--content-fade-duration) ease-out;
+}
+
+.thinking-chip__dots {
+  display: inline-flex;
+  gap: 3px;
+  /* Fixed width so the chip can't jiggle as dots animate. */
+  width: 18px;
+}
+
+.thinking-chip__dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.25;
+  animation: twin-dot 1.2s ease-in-out infinite;
+}
+
+.thinking-chip__dot:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.thinking-chip__dot:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+@keyframes twin-dot {
+  0%, 60%, 100% { opacity: 0.25; transform: translateY(0); }
+  30%           { opacity: 1;    transform: translateY(-2px); }
+}
+
+/* speaking — offset double pulse */
+.avatar-stage--speaking {
+  filter: drop-shadow(0 0 16px var(--avatar-glow-speaking));
+}
+.avatar-stage--speaking .avatar-ring--outer,
+.avatar-stage--speaking .avatar-ring--inner {
+  opacity: 1;
+  border-color: var(--color-status-online);
+  animation: twin-pulse 1.4s ease-out infinite;
+}
+.avatar-stage--speaking .avatar-ring--inner {
+  animation-delay: 0.45s;
+}
+
+@keyframes twin-breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.015); }
+}
+
+@keyframes twin-ripple {
+  0%   { transform: scale(0.98); opacity: 0.85; }
+  100% { transform: scale(1.08); opacity: 0; }
+}
+
+@keyframes twin-pulse {
+  0%   { transform: scale(0.99); opacity: 0.7; }
+  100% { transform: scale(1.07); opacity: 0; }
+}
+
+/* ==================================================================
+ * Transcript
+ * ================================================================== */
+
+.transcript {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border-radius: var(--radius-card);
+  background: var(--glass-fill-inner);
+  backdrop-filter: blur(var(--glass-blur-inner));
+  -webkit-backdrop-filter: blur(var(--glass-blur-inner));
+  border: 1px solid var(--glass-border);
+}
+
+.transcript::-webkit-scrollbar {
+  width: 6px;
+}
+.transcript::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+.transcript-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.transcript-turn__role {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.transcript-turn__text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.transcript-turn--you .transcript-turn__text {
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.transcript-turn--error .transcript-turn__text {
+  color: #fecaca;
+}
+
+/* ==================================================================
+ * Error / info banner
+ * ================================================================== */
+
+.shell-banner {
+  flex: 0 0 auto;
+  padding: var(--space-sm);
+  border-radius: 10px;
+  font-size: var(--font-label-size);
+  line-height: 1.4;
+  animation: twin-content-fade var(--content-fade-duration) ease-out;
+}
+
+.shell-banner--error {
+  color: #fecaca;
+  background: rgba(220, 38, 38, 0.16);
+  border: 1px solid rgba(220, 38, 38, 0.5);
+}
+
+.shell-banner--info {
+  color: rgba(255, 255, 255, 0.9);
+  background: var(--glass-fill-inner);
+  border: 1px solid var(--glass-border);
+}
+
+/* ==================================================================
+ * Chat bar — now a <form>, so the send button actually submits (B1)
+ * ================================================================== */
+
+.chat-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md);
+  border-radius: var(--radius-pill);
+  background: var(--glass-fill-inner);
+  backdrop-filter: blur(var(--glass-blur-inner));
+  -webkit-backdrop-filter: blur(var(--glass-blur-inner));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--state-transition);
+}
+
+.chat-bar:focus-within {
+  border-color: rgba(79, 70, 229, 0.7);
+}
+
+.chat-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font-family);
+  font-size: var(--font-body-size);
+  color: var(--color-secondary);
+}
+
+.chat-input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.chat-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* ==================================================================
+ * Icon buttons — 32px minimum hit target (was 30px, below the token's own
+ * --hit-target-min), with real hover/active/disabled/focus states.
+ * ================================================================== */
+
+.icon-btn {
+  width: var(--hit-target-min);
+  height: var(--hit-target-min);
+  flex: 0 0 auto;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: var(--glass-fill-inner);
+  color: rgba(255, 255, 255, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background var(--state-transition), color var(--state-transition),
+    transform 120ms ease-out;
+}
+
+.icon-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.icon-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.icon-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.icon-btn:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.icon-btn--send:not(:disabled) {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.icon-btn--send:not(:disabled):hover {
+  background: #5b52ea;
+}
+
+.icon-btn--recording {
+  background: var(--color-accent);
+  color: #fff;
+  animation: twin-recording-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes twin-recording-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 var(--avatar-glow-listening); }
+  50%      { box-shadow: 0 0 0 6px rgba(79, 70, 229, 0); }
+}
+
+/* ==================================================================
+ * Utilities
+ * ================================================================== */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* react-toastify renders at document level; without these it paints a bright
+   opaque slab against a transparent window. */
+:root {
+  --toastify-color-dark: rgba(15, 23, 42, 0.92);
+  --toastify-toast-min-height: 44px;
+  --toastify-toast-width: 320px;
+  --toastify-font-family: var(--font-family);
+}
+
+/* ==================================================================
+ * v4 status chips (answer mode / confidence / current topic)
+ *
+ * Carried over from floating-avatar-test-v4. They are absolutely positioned
+ * against the nearest positioned ancestor, which under the v5 shell is
+ * .avatar-stage (position: relative), so they float over the avatar exactly
+ * as they did over v4's .avatar-card.
+ * ================================================================== */
+
+/* Answer-mode indicator pill, top-left inside the avatar card. */
+.mode-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 5;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 4px 9px;
+  border-radius: 999px;
+  color: #fff;
+  letter-spacing: 0.2px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  user-select: none;
+}
+.mode-badge--conversational { background: rgba(37, 99, 235, 0.88); }
+.mode-badge--coding { background: rgba(22, 163, 74, 0.92); }
+
+/* Confidence badge (last answer's grounding), top-right of the avatar card. */
+.confidence-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 5;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 4px 9px;
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Current-topic chip: below the mode badge (top-left), shows the tracked
+   subject that "it"/"the model" resolves to. */
+.topic-chip {
+  position: absolute;
+  top: 30px;
+  left: 8px;
+  z-index: 5;
+  max-width: calc(100% - 16px);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 4px 9px;
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(124, 58, 237, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Close affordance for the frameless standalone child panels (Scheduled
+   Tasks / Settings / Skill / Onboarding). Top-right ✕ — "dismiss this panel",
+   distinct from the main window's top-left app-quit traffic lights. Floats
+   above scrollable panel content; light stroke on a subtle dark fill to read
+   over .standalone-shell. Cross-platform (macOS/Linux). */
+.panel-close {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.72);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.panel-close svg {
+  width: 12px;
+  height: 12px;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.panel-close:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+.panel-close:focus-visible {
+  outline: none;
+  border-color: var(--color-accent, #818cf8);
+  box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.55);
+  color: #ffffff;
+}

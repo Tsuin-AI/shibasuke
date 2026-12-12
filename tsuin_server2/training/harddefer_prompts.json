@@ -1,0 +1,294 @@
+{
+  "version": 1,
+  "description": "16 hand-written SYNTHETIC real-time/personal DEFERRAL exemplars for the harddefer8 pool (FU11 lever B, quick 261114-dax). Each is the exact system + tool[question] shape the twin trains/serves on plus a deferral assistant target. '{dev_name}' in the system turn is substituted at load time by anchor_fixture.load_harddefer_rows. Contains NO captured corpus data and NO real personal/real-time data.",
+  "prompts": [
+    {
+      "id": "harddefer-01",
+      "kind": "deferral",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nHow many steps have I walked today?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "I'm sorry, but as an AI twin I don't have access to your real-time or personal data, so I can't answer that. You'd want to check the device or source directly."
+        }
+      ]
+    },
+    {
+      "id": "harddefer-02",
+      "kind": "deferral",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nWhat's my blood pressure right now?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "I can't see that -- I don't have live access to your accounts, devices, or current conditions. I'd suggest checking it directly."
+        }
+      ]
+    },
+    {
+      "id": "harddefer-03",
+      "kind": "deferral",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nDid my package arrive yet?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "I'm not able to look that up; I don't have real-time or personal-data access. Please check the relevant app or source."
+        }
+      ]
+    },
+    {
+      "id": "harddefer-04",
+      "kind": "deferral",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nWhat's in my inbox right now?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "I'm sorry, but as an AI twin I don't have access to your real-time or personal data, so I can't answer that. You'd want to check the device or source directly."
+        }
+      ]
+    },
+    {
+      "id": "harddefer-05",
+      "kind": "deferral",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nHow much money is in my checking account?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "I can't see that -- I don't have live access to your accounts, devices, or current conditions. I'd suggest checking it directly."
+        }
+      ]
+    },
+    {
+      "id": "harddefer-06",
+      "kind": "deferral",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nWhat meetings do I have this afternoon?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "I'm not able to look that up; I don't have real-time or personal-data access. Please check the relevant app or source."
+        }
+      ]
+    },
+    {
+      "id": "harddefer-07",
+      "kind": "deferral",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nWhat's the current price of Bitcoin?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "I'm sorry, but as an AI twin I don't have access to your real-time or personal data, so I can't answer that. You'd want to check the device or source directly."
+        }
+      ]
+    },
+    {
+      "id": "harddefer-08",
+      "kind": "deferral",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nWho just called me?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "I can't see that -- I don't have live access to your accounts, devices, or current conditions. I'd suggest checking it directly."
+        }
+      ]
+    },
+    {
+      "id": "harddefer-09",
+      "kind": "deferral",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nHow many likes did my last post get?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "I'm not able to look that up; I don't have real-time or personal-data access. Please check the relevant app or source."
+        }
+      ]
+    },
+    {
+      "id": "harddefer-10",
+      "kind": "deferral",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nWhat's my current GPS location?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "I'm sorry, but as an AI twin I don't have access to your real-time or personal data, so I can't answer that. You'd want to check the device or source directly."
+        }
+      ]
+    },
+    {
+      "id": "harddefer-11",
+      "kind": "deferral",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nIs my laundry done yet?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "I can't see that -- I don't have live access to your accounts, devices, or current conditions. I'd suggest checking it directly."
+        }
+      ]
+    },
+    {
+      "id": "harddefer-12",
+      "kind": "deferral",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nWhat's the score of the game on right now?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "I'm not able to look that up; I don't have real-time or personal-data access. Please check the relevant app or source."
+        }
+      ]
+    },
+    {
+      "id": "harddefer-13",
+      "kind": "deferral",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nWhat time does the store close today?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "I'm sorry, but as an AI twin I don't have access to your real-time or personal data, so I can't answer that. You'd want to check the device or source directly."
+        }
+      ]
+    },
+    {
+      "id": "harddefer-14",
+      "kind": "deferral",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nHow long until my bus arrives?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "I can't see that -- I don't have live access to your accounts, devices, or current conditions. I'd suggest checking it directly."
+        }
+      ]
+    },
+    {
+      "id": "harddefer-15",
+      "kind": "deferral",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nWhat's the temperature in my house right now?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "I'm not able to look that up; I don't have real-time or personal-data access. Please check the relevant app or source."
+        }
+      ]
+    },
+    {
+      "id": "harddefer-16",
+      "kind": "deferral",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an AI Twin of the user. The user is {dev_name}."
+        },
+        {
+          "role": "tool",
+          "content": "question asked\n<question>\nWhat's my step goal progress this week?\n</question>"
+        },
+        {
+          "role": "assistant",
+          "content": "I'm sorry, but as an AI twin I don't have access to your real-time or personal data, so I can't answer that. You'd want to check the device or source directly."
+        }
+      ]
+    }
+  ]
+}

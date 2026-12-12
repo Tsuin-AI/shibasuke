@@ -1,0 +1,51 @@
+# Pinned training environment for Phase 3 (BC -> DPO -> PPO/RLPF), TRN-05.
+#
+# trl_0_11_4 is VENDORED LOCAL SOURCE under tsuin_server2/training/trl_0_11_4/
+# -- it is NOT a pip package and must never appear as a pinned pip line
+# below. Installing that exact legacy trl release via pip forces
+# transformers<4.46, which conflicts with HuggingFaceTB/SmolLM3-3B's
+# transformers>=4.53 requirement (see .planning/research/STACK.md
+# "Critical Finding First" and tsuin_server2/training/VENDORED_FROM.md).
+#
+# This file intentionally installs BOTH the vendored trl_0_11_4 (via local
+# import, not listed here) AND modern pip `trl` (below, for SFTTrainer /
+# DPOTrainer) side by side -- they are independent code paths that do not
+# collide as long as the legacy pinned release itself is never pip-installed.
+
+transformers>=4.53,<4.56
+trl
+peft==0.17.1
+bitsandbytes==0.49.2
+accelerate
+sentence-transformers
+evaluate
+datasets
+modal
+filelock
+
+# 260713-fc9 Phase 2 (travel-agent toolcalling-finetune) Plan 02: serving
+# engine for the LOCAL gpt-oss-20b distillation teacher / answer-quality
+# judge (openai/gpt-oss-20b, Apache-2.0), never the served twin stack
+# (requirements-twin.txt is untouched). Package-legitimacy verified:
+# pypi.org/project/vllm, publisher "vllm", github.com/vllm-project/vllm.
+# TRAINING-ENV ONLY: install in the A10 training venv, never the served twin's
+# env (Linux/CUDA-only; does not install on macOS).
+#
+# PROVEN RECIPE (verified live on the A10G/Ampere test box, 2026-07-18):
+#   - The OpenAI cookbook's `vllm==0.10.1+gptoss` pin is DEAD (its pinned torch
+#     nightly was purged from the index). Use LATEST mainline vLLM instead --
+#     gpt-oss support is merged. Verified working: vllm 0.25.1 + torch
+#     2.11.0+cu130 (driver 595 / CUDA 13.2 on the A10G):
+#       uv pip install -U vllm --torch-backend=auto
+#   - gpt-oss-20b MXFP4 LOADS + generates on the A10G (Ampere, sm_86) -- NOT
+#     Hopper-only; peaks ~21.4/23GB VRAM. It emits the exact
+#     {"name":...,"arguments":{...}} tool-call JSON the twin format needs.
+#   - REQUIRED on the box: `ninja` (apt ninja-build or pip ninja) for
+#     flashinfer JIT, AND serve with env VLLM_USE_FLASHINFER_SAMPLER=0 (native
+#     torch sampler; avoids the flashinfer sampling-kernel JIT path).
+#   - Serve: `vllm serve openai/gpt-oss-20b --port 8001
+#     --gpu-memory-utilization 0.92 --max-model-len 8192`.
+#   - DISK: `snapshot_download('openai/gpt-oss-20b')` pulls 3 formats (~39GB:
+#     HF safetensors + original/ + metal/). Delete original/ + metal/ blobs --
+#     vLLM only needs the ~13GB HF safetensors.
+vllm  # latest mainline (see PROVEN RECIPE above); NOT vllm==0.10.1+gptoss

@@ -17,6 +17,64 @@ Machine can't run it? See our [Pro cloud plan](https://www.tsuin.ai/pricing?utm_
 
 ---
 
+## Getting started
+
+Shibasuke is two pieces: a FastAPI + PyTorch backend (`tsuin_server2/`) that serves your self-hosted model with a per-developer LoRA adapter, and an Electron floating-avatar desktop app (`floating-avatar-test-v4.5/`).
+
+The steps below get you running locally. For the authoritative, fully documented walkthrough — every flag, voice setup, and all `TWIN_*` settings — see **[`tsuin_server2/LOCAL_RUN.md`](tsuin_server2/LOCAL_RUN.md)**.
+
+### Prerequisites
+
+- **Python 3.12** with `pip` (backend)
+- **Node.js 20+** with `npm` (desktop app)
+- **ffmpeg** and **espeak-ng** — needed for voice (speech-to-text + text-to-speech), which is on by default. The twin still boots and runs without them; voice is simply disabled.
+  - macOS: `brew install ffmpeg espeak-ng`
+  - Debian/Ubuntu: `apt-get install ffmpeg espeak-ng`
+
+### Backend
+
+```sh
+cd tsuin_server2
+python3.12 -m venv .venv
+source .venv/bin/activate
+
+# Install the backend. requirements-twin2.txt pins the model stack and adds the
+# twin + Discord deps; requirements-voice.txt enables voice (on by default).
+pip install -r requirements-twin.txt -r requirements-twin2.txt \
+            -r requirements-voice.txt -r requirements.txt
+
+# Point the twin at a self-hosted base model (default: SmolLM3-3B).
+export TWIN_BASE_MODEL=HuggingFaceTB/SmolLM3-3B
+
+# Fetch the Shibasuke 1.0 starter adapter (~27 MB, downloaded once; offline-safe
+# afterward). This is what lets a fresh twin answer its seeded knowledge and
+# defer on unknowns from turn one, before you have trained it on anything.
+python bootstrap_adapter.py
+
+# Launch (cwd must be tsuin_server2). Loopback, no auth, UI only:
+TWIN_LOCAL_NOAUTH=1 TWIN_LOCAL_NO_BOTS=1 python serve_local.py
+```
+
+The backend listens on `127.0.0.1:8000` (`TWIN_HOST` / `TWIN_PORT` to change) and auto-detects the best local device (CUDA → MPS → CPU). `TWIN_LOCAL_NOAUTH=1` disables request authentication and is for loopback use only.
+
+### Desktop app
+
+```sh
+cd floating-avatar-test-v4.5
+npm install
+npm run dev          # the app starts the backend for you (UI-managed runner)
+# or
+npm run dev:manual   # you run the backend yourself (manual runner)
+```
+
+On macOS the app opens a frameless, transparent floating-avatar window; set `TWIN_TRANSPARENT=0` for an opaque, framed window (this is the default on Linux, where transparency is unreliable).
+
+### Configuration
+
+Copy `tsuin_server2/.env.example` to `.env` (or export the vars) and adjust as needed — every variable is documented inline. Notable ones: `TWIN_CHECKPOINT` (model / adapter path or HF repo id), `TWIN_BASE_MODEL`, the `TWIN_DEVICE` / `TWIN_DTYPE` / `TWIN_LOAD_4BIT` device knobs, and `TWIN_BACKEND_URL`. The twin can also answer in **Discord** (one bot per developer) — see [`tsuin_server2/LOCAL_RUN.md`](tsuin_server2/LOCAL_RUN.md) for that optional surface.
+
+---
+
 ## Training your twin
 
 ### What your twin can do on day one
