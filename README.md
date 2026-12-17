@@ -94,7 +94,7 @@ By using *Error correction*:
 
 RLPF learns from one person (you) and fine-tunes itself.
 
-Want to know how your twin learns without forgetting? Read [our research](https://www.tsuin.ai/research?utm_source=github&utm_medium=social&utm_campaign=1212_2026_launch&utm_content=shibasuke_readme).
+Want to know how your twin learns without forgetting? Read [our research](https://www.tsuin.ai/research?utm_source=github&utm_medium=social&utm_campaign=1212_2026_launch&utm_content=shibasuke_readme), or dig into the full continual-learning recipe and the measurements behind it in the **[Shibasuke white paper](docs/whitepaper.md)**.
 
 ---
 
