@@ -51,6 +51,7 @@ export TWIN_BASE_MODEL=HuggingFaceTB/SmolLM3-3B
 # defer on unknowns from turn one, before you have trained it on anything.
 python bootstrap_adapter.py
 
+# First launch downloads ~6.15 GB of SmolLM3-3B weights unless already cached.
 # Launch (cwd must be tsuin_server2). Loopback, no auth, UI only:
 TWIN_LOCAL_NOAUTH=1 TWIN_LOCAL_NO_BOTS=1 python serve_local.py
 ```
@@ -59,6 +60,8 @@ The backend listens on `127.0.0.1:8000` (`TWIN_HOST` / `TWIN_PORT` to change) an
 
 ### Desktop app
 
+If you started the backend above, wait for `Application startup complete.` and open a second terminal at the repository root.
+
 ```sh
 cd floating-avatar-test-v4.5
 npm install
@@ -66,6 +69,8 @@ npm run dev          # the app starts the backend for you (UI-managed runner)
 # or
 npm run dev:manual   # you run the backend yourself (manual runner)
 ```
+
+To let the app start the backend instead, skip the `python serve_local.py` command above and use `npm run dev` in place of `npm run dev:manual`.
 
 On macOS the app opens a frameless, transparent floating-avatar window; set `TWIN_TRANSPARENT=0` for an opaque, framed window (this is the default on Linux, where transparency is unreliable).
 
@@ -120,7 +125,7 @@ Here's a developer preview:
 
 We welcome contributions of all kinds: bug reports, feature ideas, docs, and code.
 
-More info will be added. 
+More info will be added.
 
 ---
 
