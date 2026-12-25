@@ -11,7 +11,8 @@
         "build:renderer": "vite build",
         "build": "npm run build:renderer && electron-builder",
         "start": "electron .",
-        "clean": "rm -rf dist out"
+        "clean": "rm -rf dist out",
+        "format": "prettier --write src electron index.html vite.config.mjs"
     },
     "dependencies": {
         "mime": "^4.1.0",
@@ -29,6 +30,7 @@
         "cross-env": "^7.0.3",
         "electron": "^32.0.2",
         "electron-builder": "^24.9.1",
+        "prettier": "^3.10.3",
         "typescript": "^5.6.3",
         "vite": "^5.3.4",
         "wait-on": "^7.2.0"
